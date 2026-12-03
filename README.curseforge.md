@@ -8,9 +8,11 @@ session, gathered into one slim, liquid-glass strip across the top of your scree
 
 It carries only what you use, and it fits around your minimap and buffs without moving a thing.
 
-![XP+ resting in the middle of the bar](https://media.forgecdn.net/attachments/2084/318/xp-docked-png.png)
+![The bar with PvP, Out of Combat, your alts' gold, Durability, GearScore, Bags, professions and Biome, the XP bar floating below](https://media.forgecdn.net/attachments/2329/610/biome-bar-png.png)
 
 ## Watch the next level come closer
+
+![XP+ resting in the middle of the bar](https://media.forgecdn.net/attachments/2084/318/xp-docked-png.png)
 
 **XP+** shows how far you are from your next level, with your rested and quest XP laid over it, and
 hovering it tells you how long until you ding. Want it bigger? Double-click it and it floats out
@@ -29,6 +31,8 @@ learning from your previous flights.
 Some of Forever's gear only shines in the right place: more Spirit deep in a cave, a bonus that
 only counts in the snow. **Biome** tells you which biomes you're standing in, and **lights up green
 when a supported piece of gear should be getting its bonus**.
+
+![The Biome block at the Crossroads: Desert, Wasteland, Mountain](https://media.forgecdn.net/attachments/2329/611/biome-crossroads-png.png)
 
 ## Coming from Titan Panel?
 
