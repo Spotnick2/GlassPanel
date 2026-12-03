@@ -51,12 +51,20 @@ $AddOnsPath = (Resolve-Path -LiteralPath $AddOnsPath).ProviderPath
 # module to AddOns\<X>Probe. A refused module stops here, untouched.
 $ForeverProbe = if ($env:FOREVERPROBE) { $env:FOREVERPROBE } else { Join-Path (Split-Path -Parent $RepoRoot) "ForeverProbe" }
 function Deploy-Probes {
-    if (-not (Test-Path -LiteralPath (Join-Path $ForeverProbe "Tools\deploy.ps1"))) {
+    $hostDeploy = Join-Path $ForeverProbe "Tools\deploy.ps1"
+    if (-not (Test-Path -LiteralPath $hostDeploy)) {
         Write-Error "ForeverProbe checkout not found at $ForeverProbe (clone github.com/Spotnick2/ForeverProbe there, or set `$env:FOREVERPROBE)"
         exit 1
     }
+    # A checkout from before ForeverProbe#47 has no -Module: PowerShell would put
+    # the argument in $args, deploy only the host and exit 0 (#191's review;
+    # WowTestKit's tools\deploy-probe.ps1 has the same guard).
+    if (-not (Get-Command -Name $hostDeploy).Parameters.ContainsKey("Module")) {
+        Write-Error "ForeverProbe at $ForeverProbe has no deploy.ps1 -Module (ForeverProbe#47): update that checkout"
+        exit 1
+    }
     foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $RepoRoot "Tools") -Directory -Filter "*Probe") {
-        & pwsh -NoProfile -File (Join-Path $ForeverProbe "Tools\deploy.ps1") -AddOnsPath $AddOnsPath -Module $dir.FullName
+        & pwsh -NoProfile -File $hostDeploy -AddOnsPath $AddOnsPath -Module $dir.FullName
         if ($LASTEXITCODE -ne 0) { Write-Error "probe deploy refused ($($dir.Name))"; exit 1 }
     }
 }
