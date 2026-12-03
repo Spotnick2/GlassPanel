@@ -340,6 +340,8 @@ local HINTS = {
 -- at 5/5) and ranks 1-4 (taken as 4% a rank, the 5/5 text's 20% spread).
 local WELL_RESTED_TREE, WELL_RESTED_NODE = 1188, 110301
 local BASE_CAP, BASE_RATE, PER_RANK = 1.5, 0.05, 0.04   -- levels; levels per 8 h; +4% a rank
+-- restedLines compares the pool with the cap in whole numbers built from these
+-- (3 x (25 + rank) / 50): change both together.
 local EIGHT_HOURS = 8 * 3600
 -- spellID -> what it does for XP (buffs), or what it locks (debuffs).
 local XP_BUFFS = {
@@ -423,11 +425,19 @@ local function restedLines(tt, max, rested)
     if rank then
         local cap = BASE_CAP * (1 + PER_RANK * rank) * max
         local talent = rank > 0 and (" (Well Rested " .. rank .. "/5)") or ""
-        line(tt, "Rested cap", string.format("%.1f levels", cap / max) .. talent .. ", " .. pct(rested, cap), blue)
-        if resting and rested < cap then
+        -- Where the pool stands against the cap, in whole numbers (#190 review):
+        -- the cap is 1.5 x (1 + 0.04 x rank) x max = 3 x (25 + rank) x max / 50,
+        -- and the float product misses it (28,799.999... at 5/5 and 16,000).
+        local vs = 50 * rested - 3 * (25 + rank) * max   -- < 0 under, 0 at, > 0 over
+        -- GetXPExhaustion can read above the cap (#184: 2.2 levels at level 11, no
+        -- Well Rested, cause unmeasured): the pool line keeps the game's figure,
+        -- the cap's share stops at the cap instead of reading 147%.
+        local share = vs > 0 and "over the cap" or (vs == 0 and "100.0%" or pct(rested, cap))
+        line(tt, "Rested cap", string.format("%.1f levels", cap / max) .. talent .. ", " .. share, blue)
+        if resting and vs < 0 then
             local perSecond = BASE_RATE * (1 + PER_RANK * rank) * max / EIGHT_HOURS
             line(tt, "Full in (resting)", duration((cap - rested) / perSecond), blue)
-        elseif rested >= cap then
+        elseif vs >= 0 then
             line(tt, "Rested", "full", blue)
         end
     elseif resting then

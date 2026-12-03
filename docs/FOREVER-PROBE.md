@@ -183,3 +183,17 @@ character, 13280556 here).
 - the rested cap: 0.42 of a level here; 1.5 levels in Vanilla, +20% says the talent;
 - a tent's grant;
 - Well Rested ranks 1-4.
+
+## Rested cap: AltStable's saved scans (#184), 2026-11-26
+
+From AltStable's look at rested XP (Spotnick2/AltStable#526), its saved character scans, not a probe of ours.
+
+**The 1.5-level cap holds** (no Well Rested): alts stopped at exactly 1.5 levels' XP:
+19,350 of 12,900 to level (level 14), 24,000 of 16,000 (16), 11,400 of 7,600 (10), 600 of 400 (1).
+
+**`GetXPExhaustion` can read above the cap**: 19,472 at level 11 (8,800 to level, 2.2 levels' worth)
+and 26,240 at level 14, on characters without Well Rested. The cause isn't measured (a Camp Tent's
+grant is one candidate). XP+ keeps the pool's figure as the game gives it and says "over the cap" in
+the cap line instead of a share over 100%.
+
+**Still not measured:** the cap with Well Rested ranks (1.5 × 1.04 a rank is the talent's text).
