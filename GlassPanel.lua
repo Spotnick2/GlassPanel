@@ -230,7 +230,6 @@ end
 
 local boot = CreateFrame("Frame")
 API.RegisterEvent(boot, "ADDON_LOADED", "core")
-API.RegisterEvent(boot, "PLAYER_LOGIN", "core")
 API.RegisterEvent(boot, "PLAYER_ENTERING_WORLD", "core")
 boot:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -241,16 +240,6 @@ boot:SetScript("OnEvent", function(_, event, arg1)
         GlassPanel.Edge.Start()
         SLASH_GLASSPANEL1 = "/gpanel"
         SlashCmdList.GLASSPANEL = slash
-    elseif event == "PLAYER_LOGIN" then
-        local build = API.ClientBuild()
-        -- For whoever re-measures, not for players: development copies only,
-        -- and once per new build (GlassPanelDB.notedBuild), not every login.
-        local db = GlassPanelDB
-        if build ~= GlassPanel.MEASURED_ON_BUILD and API.IsDevelopmentCopy() and db.notedBuild ~= build then
-            say("client build " .. build .. " differs from the measured " .. GlassPanel.MEASURED_ON_BUILD
-                .. "; some notes may be stale")
-            db.notedBuild = build
-        end
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- Many APIs answer only once the world is up: repaint everything.
         Engine.MarkAllDirty()

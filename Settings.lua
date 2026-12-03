@@ -42,6 +42,7 @@ function Settings.EnsureDefaults()
     if type(d.replaced) ~= "table" then d.replaced = {} end
     if type(d.keep) ~= "table" then d.keep = {} end
     if d.editModeReturn ~= nil and type(d.editModeReturn) ~= "table" then d.editModeReturn = nil end
+    d.notedBuild = nil   -- the retired build notice's key (#182): no build is recorded any more
     if not Glass.FONTS[d.font] then d.font = Settings.DEFAULTS.font end
     if d.room ~= "auto" and d.room ~= "full" then d.room = Settings.DEFAULTS.room end
     if not Bar.GLASS[d.glass] then d.glass = Settings.DEFAULTS.glass end

@@ -188,11 +188,9 @@ function Ambiguate(fullName, context)
     return (fullName:gsub("%-.*$", ""))
 end
 function GetBuildInfo() return "1.60.1", "71037", "Nov 18 2026", 16001 end
--- Only "Version" is read. A release-shaped version by default; a test sets
--- WoW.addonVersion = "dev" to run as a deployed development copy.
-C_AddOns = { GetAddOnMetadata = function(name, key)
-    if key == "Version" then return WoW.addonVersion end
-end }
+-- The namespace only: the addon reads no metadata since the build notice went
+-- (#182). stubs/broker.lua adds IsAddOnLoaded.
+C_AddOns = {}
 -- The cursor as GlassPanel's tests set it: WoW.cursor = { x, y } in screen
 -- pixels (the kit's core reads WoW.cursorX / cursorY; the README lets a stub
 -- define GetCursorPosition itself).
@@ -391,7 +389,6 @@ table.insert(WoW.onReset, function()
     WoW.warnings = {}       -- RaidWarningFrame:AddMessage calls: { text, r, g, b }
     WoW.sounds = {}         -- PlaySound ids
     WoW.noRaidWarning = false
-    WoW.addonVersion = "v1.0.0"
     -- Other addons installed and enabled. Like the client, loadAddon skips a
     -- plugin whose ## Dependencies names one that isn't (a bridge plugin
     -- without its addon). AltStable's stub is always there.

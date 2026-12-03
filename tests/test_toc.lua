@@ -122,37 +122,16 @@ GlassPanel._test.slash("list")
 check(WoW.chat[1] and WoW.chat[1]:find("drag a block", 1, true), "core alone: /gpanel list prints its header")
 eq(#WoW.chat, 1, "core alone: and no lanes")
 
--- Two places that must agree, never derived from each other; the stub's
--- GetBuildInfo is the third: a mismatch is said at login (and only then), in a
--- development copy only.
+-- No build is recorded or announced (#182): a login on another build says
+-- nothing about it, and the retired notice's saved key is dropped.
 local function said() return table.concat(WoW.chat, " | ") end
 WoW.chat = {}
-WoW.addonVersion = "dev"
-local MEASURED = "1.60.1.71037"
-loadAddon()
-eq(GlassPanel.MEASURED_ON_BUILD, MEASURED, "MEASURED_ON_BUILD")
-eq(GlassPanel.API.ClientBuild(), GlassPanel.MEASURED_ON_BUILD, "stub GetBuildInfo matches MEASURED_ON_BUILD")
-check(not said():find("differs", 1, true), "same build: no notice at login")
 local realBuild = GetBuildInfo
 GetBuildInfo = function() return "1.60.1", "99999", "", 16001 end
-loadAddon()
-check(said():find("client build 1.60.1.99999 differs from the measured " .. MEASURED, 1, true),
-      "another build, deployed copy (dev): said at login")
--- Once per new build: the next login on it keeps quiet, a newer one speaks.
-local saved = GlassPanelDB
-loadAddon({ db = saved })
-check(not said():find("differs", 1, true), "same new build, next login: not said again")
-GetBuildInfo = function() return "1.60.1", "99998", "", 16001 end
-loadAddon({ db = saved })
-check(said():find("client build 1.60.1.99998", 1, true), "a newer build: said once more")
-GetBuildInfo = function() return "1.60.1", "99999", "", 16001 end
-WoW.addonVersion = "@project-version@"
-loadAddon()
-check(said():find("differs", 1, true), "another build, unpackaged checkout: said too")
--- A release keeps quiet on any build: the notice is for whoever re-measures.
-WoW.addonVersion = "v1.0.0"
-loadAddon()
-check(not said():find("differs", 1, true), "another build, release: no notice")
+loadAddon({ db = { notedBuild = "1.60.1.70938" } })
+check(not said():find("build", 1, true), "dev copy on another build: no build line at login")
+eq(GlassPanelDB.notedBuild, nil, "the old notedBuild key is dropped")
+check(GlassPanel.MEASURED_ON_BUILD == nil, "no build constant")
 GetBuildInfo = realBuild
 
 -- Every texture the material names ships with the library (Libs\LibGlass-1.0\Media

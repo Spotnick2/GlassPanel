@@ -62,11 +62,9 @@ core's `ADDON_LOADED`.
   use it at every read. `API.Returned(v)` asks "did the client return anything" without comparing:
   **never write `raw ~= nil` on a raw read**, since comparing a secret (even with nil) throws on
   the client, and the offline stub can't catch it. The global `GetCoinTextureString` is **absent** (70009, still in the 71037 dump);
-  use `C_CurrencyInfo`'s. `MEASURED_ON_BUILD` lives here too; the login notice for another build
-  speaks only in a **development copy** (`API.IsDevelopmentCopy`: version `dev` from deploy, or the
-  raw `@project-version@`), never in a release (Priestly #76: what flags an addon out of date is the
-  TOC's Interface, not this notice), and **once per new build** (`GlassPanelDB.notedBuild`), not at
-  every login. `API.LevelAlert(owner, enabled)` (#130) is the one low-readout alert (Durability, Ammo):
+  use `C_CurrencyInfo`'s. **No build is recorded or announced** (#182, the root rule): no build
+  constant, no login notice, nothing in SavedVariables (the old `notedBuild` key is dropped by
+  `EnsureDefaults`); what flags the addon out of date is the TOC's Interface. `API.LevelAlert(owner, enabled)` (#130) is the one low-readout alert (Durability, Ammo):
   `Set(level 0|1|2, message)` after a fresh, **sure** reading (nil ignored), said once per crossing (a
   level worse than the worst said since it improved) as `RaidWarningFrame:AddMessage` + a chat line +
   `PlaySound` 8959 (each feature-detected, under pcall); the session's first reading is a baseline, a
@@ -455,8 +453,7 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
 - **`GlassPanel.lua`**: `GlassPanelDB` (`font`, `shown`, `hidden[id]`, `layout`, `room`, `glass`
   (`clear`|`smoked`), `glassTint` (`neutral`|`class`), `windowGlass` (`reflective`|`smoked`, #93), `labels`,
   `labelsFor[id]`, `iconsFor[id]` (only `false` is stored), `keep[id]` and `replaced["new>old"]` (#50: the player showed a
-  replaced block again; the one-time "replaces" line was said) and `notedBuild` (the last client build
-  the dev notice was said for), none of them part of a shared setup). The bar is built at
+  replaced block again; the one-time "replaces" line was said), none of them part of a shared setup). The bar is built at
   `ADDON_LOADED`, and every block repaints at `PLAYER_ENTERING_WORLD`. `/gpanel` handles
   `list | move <id> <lane> [n] | layout reset | labels | label <id> | icon <id> | show <id> |
   hide <id> | toggle | font | glass | tint | window | room | options | export | import | covered | failures`.
@@ -560,6 +557,19 @@ from `C_TaxiMap`, Frequent Flier's node readable; its 20% is still unmeasured.
   `Settings.RegisterCanvasLayoutCategory` + `RegisterAddOnCategory` (`Options.lua`). **Edit Mode is live.**
 - **SavedVariables persist as of 70009.** Code must still cope when they're absent. Verify
   persistence only with a full client exit.
+
+## New client builds
+
+A new build with the same Interface is a diff, checked centrally (the root `CLAUDE.md`): this repo
+gets an issue only when it uses a name the diff removed or changed, and nothing here is bumped.
+**At an Interface bump** (a new `## Interface:` for every TOC), the full check:
+- every TOC (`GlassPanel.toc`, each `Plugins\<Name>\*.toc`) gets the new `## Interface:`;
+- the API diff against the previous Interface's dump: every name this repo calls that moved;
+- `tests\kit.pin` to a kit commit with the new build's data (`pwsh tests\kit.ps1 -Compare HEAD` when
+  the kit's `kit.ps1` supports it), then `pwsh tests\run.ps1`;
+- in game, a deployed copy loads clean: the AddOns list shows no "out of date", `/gpanel failures`
+  is empty, and Bugsy has no new error from `AddOns/GlassPanel*/`;
+- re-run the generators that read client tables at the new build (`Tools\biome_data.py`).
 
 ## Toolchain and commands
 

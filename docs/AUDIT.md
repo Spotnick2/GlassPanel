@@ -10,7 +10,8 @@ three rounds to consensus (2026-10-30/31); section 3 has the summary.
 
 Facts met on the way, not fixed here:
 - The newest API dump is **70532** (`References\Forever\api`); `MEASURED_ON_BUILD` is 70338. The bump is
-  the `client-update` skill's job.
+  the `client-update` skill's job. (Since #182 no build is recorded: a same-Interface build is a diff
+  checked centrally, and only an Interface bump is a full check, `CLAUDE.md` "New client builds".)
 - `RegisterBlock` accepts ids longer than `MAX_STRING` (128); an export holding one refuses the whole
   setup with a reason ("This setup can't be shared"). Documented, unchanged: no plugin has one.
 

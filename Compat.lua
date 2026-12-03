@@ -6,13 +6,10 @@ GlassPanel = GlassPanel or {}
 local API = {}
 GlassPanel.API = API
 
--- The build this addon was last checked on: loads clean in game, /gpanel
--- failures empty, and its API dump matches the previous one (#52). Behaviours
--- measured once (secret values, Edit Mode, the aura icons) keep the build they
--- were measured on in their own notes. At login, any other build is said,
--- in a development copy only (API.IsDevelopmentCopy): a release keeps quiet.
--- tests/test_toc.lua pins the same literal; the stub's GetBuildInfo matches.
-GlassPanel.MEASURED_ON_BUILD = "1.60.1.71037"
+-- No build is recorded or announced (#182): a new client build with the same
+-- Interface is a diff checked centrally, and what flags an addon out of date
+-- is the TOC's Interface. Behaviours measured once keep their build in their
+-- own notes.
 
 function API.Print(msg)
     print("|cff7fd4ffGlassPanel|r " .. msg)
@@ -38,25 +35,6 @@ end
 -- Lua 5.1 value can make == throw).
 function API.Returned(v)
     return API.IsSecret(v) or v ~= nil
-end
-
-function API.ClientBuild()
-    local version, build = GetBuildInfo()
-    return tostring(version) .. "." .. tostring(build)
-end
-
--- A development copy: `dev` from Tools/deploy.ps1, or the packager's raw
--- token in an unpackaged checkout. The build notice speaks only there (the
--- Priestly way, its #76): a release that still runs on a newer client gains
--- nothing from being told it was checked on an older one, and what flags an
--- addon out of date is the TOC's Interface number, not this.
--- The token is built from two pieces: the packager rewrites it whole in every
--- file it ships, Lua included, so a literal here would read as the release's
--- own version and every player's copy would count as a development copy (#59).
-local UNPACKAGED_VERSION = "@" .. "project-version@"
-function API.IsDevelopmentCopy()
-    local version = C_AddOns and C_AddOns.GetAddOnMetadata("GlassPanel", "Version")
-    return version == "dev" or version == UNPACKAGED_VERSION
 end
 
 -- The one failure recorder: key -> last error, read by /gpanel failures.
