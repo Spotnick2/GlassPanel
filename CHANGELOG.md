@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## v1.2.0
 
-- XP+: when the game reports more rested XP than the cap (it happens), the tooltip's cap line says "over the cap" instead of a share above 100%.
-- Ammo: with a thrown weapon equipped, the block shows its durability (like `73/100`) instead of a count, since thrown weapons don't stack in Forever but wear down as you throw them. It turns yellow below 30% and red below 10%, and the tooltip shows the durability and any spares in your bags.
 - New: Glass Panel [Biome] shows which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy, Mountainous, Haunted, Cavernous), taken from the game's own area lists. A biome turns green when one of your equipped items has a bonus there, such as the Royal Seal of Eldre'Thalas's Spirit in Cavernous areas, and the tooltip lists your biome gear and whether it's active. Volcanic and Strongholds & Cities aren't shown: the game doesn't list their areas.
+- Ammo: with a thrown weapon equipped, the block shows its durability (like `73/100`) instead of a count, since thrown weapons don't stack in Forever but wear down as you throw them. It turns yellow below 30% and red below 10%, and the tooltip shows the durability and any spares in your bags. With the low-ammo alert on, it warns you as the weapon wears down.
+- XP+: when the game reports more rested XP than the cap (it happens), the tooltip's cap line says "over the cap" instead of a share above 100%.
 
 ## v1.1.0
 
