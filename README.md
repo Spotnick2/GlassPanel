@@ -41,12 +41,17 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
 - **Gold** (what you started the session with, earned or spent, and per hour; kept across a
   `/reload`, new at each login), **Bags**, **Durability** (lowest item and the repair cost),
   **GearScore** and item level, **Professions**, **Guild** (online and who), **Currencies** (the
-  ones you pick), **Reagents** (your class's, the ones you pick), **Ammo**, **PvP** (flag and its
+  ones you pick), **Reagents** (your class's, the ones you pick), **Ammo** (a thrown weapon shows
+  its durability, since in Forever it wears down instead of stacking), **PvP** (flag and its
   countdown), **Role**, **Clock**, **Warlock** (soul shards, Healthstone, Soulstone) and
   **AltStable** (your alts' gold on this faction and ruleset, the gold you can mail around, and
   everyone's in the tooltip, with what this character earned or spent this session, as Gold shows it;
   needs [AltStable](https://www.curseforge.com/wow/addons/altstable), v1.11.0 or later for the
   ruleset: an older one groups by realm, which the game no longer gives).
+- **Biome**: which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy,
+  Mountainous, Haunted, Cavernous), from the game's own area lists. A biome turns green when an
+  item you're wearing has a bonus there (the Royal Seal of Eldre'Thalas's Spirit in Cavernous
+  areas, say), and the tooltip lists your biome gear and whether each piece is active here.
 - **Durability** and **Ammo** can warn you when they run low: a message in the middle of the
   screen with the raid-warning sound, once when the figure turns yellow and once when it turns
   red, never during a fight. Switch it on in each plugin's options.
@@ -105,6 +110,10 @@ titles then follow it.
   tick "Use this timer instead of Glass Unit Frames'" in the Combat plugin's options.
 - Unticking a data broker takes it off the bar at once; its row in the options' plugin list goes
   at the next `/reload`.
+- Biome knows the biomes the game lists areas for. Volcanic and Strongholds & Cities have no such
+  list (their items' bonuses are decided by the server), so they aren't shown. A biome is matched by
+  your zone and subzone on the current map; a place whose name is shared there shows a grey `?`
+  instead of a guess.
 
 ## Reporting a problem
 
