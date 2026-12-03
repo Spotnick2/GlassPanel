@@ -32,6 +32,7 @@ move-folders:
   GlassPanel/Plugins/Combat: GlassPanelCombat
   GlassPanel/Plugins/Flight: GlassPanelFlight
   GlassPanel/Plugins/Broker: GlassPanelBroker
+  GlassPanel/Plugins/Biome: GlassPanelBiome
 
 manual-changelog:
   filename: CHANGELOG.md

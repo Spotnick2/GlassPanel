@@ -1,6 +1,7 @@
 -- The GearScore plugin (#16).
 dofile("tests/wow_stubs.lua")
 dofile("tests/harness.lua")
+PLUGINS = { "GlassPanelGearScore" }   -- Biome reads gear too: its own test covers it
 
 local function tip()
     local b = block("gearscore").widget

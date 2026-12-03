@@ -332,6 +332,17 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   (additive): `icon` as a function (`Bar.lua`'s `iconAnswer`: plain file ID or path, coords four finite
   numbers, else recorded `<id>:icon`), `onEnter`/`onLeave` (`hoverTaken`: no tooltip, none redrawn, not hidden on leave),
   `RegisterOptions`, the Picker's `ordered`.
+- **`Plugins\Biome`** (#186): the biomes you're in and whether equipped biome gear applies. No biome API:
+  a biome is the **AreaGroup** its items' equip spells require (`SpellCastingRequirements.RequiredAreasID`;
+  71139: Forest 9161, Desert 9097, Swamp 9162, Wasteland 9163, Snowy 9164, Mountainous 9165, Haunted 9202,
+  Cavernous 9324). `Data.lua` is **generated** by `Tools\biome_data.py` from the newest tables in
+  `References\Forever\db` (area ids per biome, item id -> biome and spell; run it again after a build changes
+  them), never edited by hand. Area names from `C_Map.GetAreaInfo` (the client's locale; asked once a session,
+  again while it names nothing); in a biome when `GetZoneText`/`GetRealZoneText` or `GetSubZoneText` is one
+  of its names (**unmeasured**: that this agrees with the server). Bar: short names, green where an equipped
+  item's bonus applies, grey `None`, `?` when the zone can't be read. Volcanic and Strongholds & Cities
+  have no AreaGroup (their items are "doubled in X areas"): not shown, said in the tooltip. Whether the
+  equip aura is on the player only inside its areas (`GetPlayerAuraBySpellID`) is unmeasured.
 - **`Plugins\Bags`** (#13): used/total over normal bags (family 0; ids from `Enum.BagIndex`);
   special bags (quiver, soul bag, the reagent slot) are listed apart and not counted. An unreadable
   bag (free count or family) is left out and flagged with a grey `?`. Left-click: `ToggleAllBags`.
