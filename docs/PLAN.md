@@ -67,8 +67,6 @@ loader with GearScore); **#45** Gold without AltStable (postponed). (#26, Layer 
 NovaWorldBuffs guild messages, closed: NWB doesn't track layers on Forever.)
 
 Not measured yet:
-- Build 71037 is what the code and the offline stubs are checked against
-  (`API.MEASURED_ON_BUILD`, #145, #158, #166); the owner plays and tests on it.
 - Ammo for warriors and rogues (`UnitUsesAmmo`), and whether the thrown slot's count includes a spare
   in the bags (AmmoProbe, `/fp steps ammo thrown`, #177; the thrown count and durability are measured,
   `docs/FOREVER-PROBE.md`); the Well Rested cap at
