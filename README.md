@@ -51,7 +51,8 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
 - **Biome**: which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy,
   Mountainous, Haunted, Cavernous), from the game's own area lists. A biome turns green when an
   item you're wearing has a bonus there (the Royal Seal of Eldre'Thalas's Spirit in Cavernous
-  areas, say), and the tooltip lists your biome gear and whether each piece is active here.
+  areas, say), and the tooltip lists your gear for those biomes and whether each piece is active
+  here, as far as the area lists tell (Volcanic and Strongholds & Cities gear isn't listed).
 - **Durability** and **Ammo** can warn you when they run low: a message in the middle of the
   screen with the raid-warning sound, once when the figure turns yellow and once when it turns
   red, never during a fight. Switch it on in each plugin's options.
@@ -66,9 +67,10 @@ XP+ docked on the bar, and zoomed out onto the screen with the combat timer idle
 
 ![XP+ zoomed under the bar, the Combat block saying Out of Combat](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/xp-zoomed.png)
 
-**Zoomed blocks never overlap.** The XP+ bar, the combat pill and the flight bar each have a
-default spot (the pill sits between the bar and XP+, the flight bar under XP+), and dropping one onto another snaps it clear. A spot you
-choose yourself is never moved.
+**Zoomed blocks keep out of each other's way.** The XP+ bar, the combat pill and the flight bar each
+have a default spot (the pill sits between the bar and XP+, the flight bar under XP+), and dropping
+one onto another snaps it clear. A spot you choose yourself is never moved, so a bar you saved over
+another's default spot can sit on top of it when both show.
 
 **Arrange it your way.** Drag a block to move it, or shift-drag to move its whole lane; lanes can pack left,
 right or centre. Captions, icons and each plugin's visibility are options, and

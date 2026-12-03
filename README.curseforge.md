@@ -24,8 +24,8 @@ per hour, time to level, how full your rested pool is. Double-click its icon and
 onto the screen as a bar you can shift-drag anywhere and scale.
 
 The **combat timer** and the **flight timer** zoom the same way: a glass pill that counts your fight
-and appears only in combat, and a flight bar with your destination and the time left. They find
-their own spots and never pile on top of each other.
+and appears only in combat, and a flight bar with your destination and the time left. Left where
+they start, they line up on their own; drop one onto another and it snaps clear.
 
 ![XP+ docked in the middle of the bar](https://media.forgecdn.net/attachments/2084/318/xp-docked-png.png)
 
@@ -33,8 +33,9 @@ their own spots and never pile on top of each other.
 
 Forever's gear cares where you are. A trinket might give Spirit "in Cavernous or Underground
 areas", another piece is stronger in Snowy ones. **Biome** tells you which biomes you're standing
-in, straight from the game's own area lists, and **lights up green when something you're wearing
-gets its bonus there**. Hover it to see each piece of your biome gear and whether it's active.
+in, worked out from the game's own area lists, and **lights up green when something you're wearing
+gets its bonus there**. Hover it to see your gear for those biomes and whether each piece is active
+here. (Volcanic and Strongholds & Cities gear isn't tracked: the game doesn't list their areas.)
 
 ## Everything else, at a glance
 
