@@ -193,7 +193,9 @@ core's `ADDON_LOADED`.
   **Rested lines** (#81; measured on 70374 by RestProbe, `docs/FOREVER-PROBE.md`):
   - **The cap:** Well Rested's rank from its Legacy node (tree 1188, node 110301, `C_Traits`;
     `ID ~= 110301` or a secret means unknown, so no cap line). Cap = 1.5 levels × (1 + 0.04 × rank)
-    (unmeasured: the talent's text at 5/5).
+    (1.5 levels measured without the talent, #184; with ranks unmeasured: the talent's text at 5/5).
+    `GetXPExhaustion` can read **above** the cap (#184, cause unmeasured): the pool line keeps it, the
+    cap line says "over the cap" instead of a share over 100%.
   - **"Full in (resting)"** while `IsResting()`, at the measured 5% × (1 + 0.04 × rank) of a level
     per 8 h.
   - **XP buffs by spell ID**, since tooltip data loads lazily: Well Fed 1248406, Camp Benefits

@@ -608,7 +608,19 @@ do
     WoW.wellRested, WoW.resting = 5, true
     WoW.player.rested = 30000
     check(tooltipHas("Rested\tfull"), "at the cap: full")
-    WoW.player.rested = 6770
+    -- Over the cap (#184, AltStable's scans: GetXPExhaustion read 19,472 at level 11,
+    -- 8,800 to level, no Well Rested): the pool as the game reports it, the cap's
+    -- share never over 100%.
+    WoW.wellRested = 0
+    WoW.player.level, WoW.player.maxXP, WoW.player.rested = 11, 8800, 19472
+    check(tooltipHas("Rested\t19,472 (221.3%)"), "over the cap: the raw pool kept")
+    check(tooltipHas("Rested cap\t1.5 levels, over the cap"), "the cap's share says over, not 147%")
+    check(tooltipHas("147") == nil, "no share over 100% anywhere")
+    check(tooltipHas("Rested\tfull"), "and full")
+    WoW.player.rested = 13200   -- exactly 1.5 levels
+    check(tooltipHas("Rested cap\t1.5 levels, 100.0%"), "exactly at the cap: 100%")
+    WoW.player.level, WoW.player.maxXP, WoW.player.rested = 16, 16000, 6770
+    WoW.wellRested = 5
 
     -- XP buffs by spell ID; the Camp Tent's lockout; an unknown buff by its tooltip.
     WoW.buffs = {

@@ -423,7 +423,11 @@ local function restedLines(tt, max, rested)
     if rank then
         local cap = BASE_CAP * (1 + PER_RANK * rank) * max
         local talent = rank > 0 and (" (Well Rested " .. rank .. "/5)") or ""
-        line(tt, "Rested cap", string.format("%.1f levels", cap / max) .. talent .. ", " .. pct(rested, cap), blue)
+        -- GetXPExhaustion can read above the cap (#184: 2.2 levels at level 11, no
+        -- Well Rested, cause unmeasured): the pool line keeps the game's figure,
+        -- the cap's share stops at the cap instead of reading 147%.
+        local share = rested > cap and "over the cap" or pct(rested, cap)
+        line(tt, "Rested cap", string.format("%.1f levels", cap / max) .. talent .. ", " .. share, blue)
         if resting and rested < cap then
             local perSecond = BASE_RATE * (1 + PER_RANK * rank) * max / EIGHT_HOURS
             line(tt, "Full in (resting)", duration((cap - rested) / perSecond), blue)
