@@ -8,8 +8,9 @@ local function tip()
     b._scripts.OnEnter(b)
     return table.concat(GameTooltip._lines, "\n")
 end
-local function zone(z, sub)
+local function zone(z, sub, map)
     WoW.zone = { zone = z, real = z, sub = sub or "" }
+    WoW.instanceMap = map or 0
     WoW.fire("ZONE_CHANGED_NEW_AREA"); WoW.tick()
 end
 
@@ -40,6 +41,40 @@ check(tip():find("Forest & Grassland", 1, true), "and the biome's full name")
 -- A zone in several, in the data's order.
 zone("Dun Morogh")
 eq(textOf("biome"), "Forest, Snowy, Mountain", "Dun Morogh: three biomes")
+
+-- Shared names (#186 review): outdoor Gnomeregan (133, a Dun Morogh subzone)
+-- and the dungeon (721, map 90) share a name; only the dungeon is Cavernous.
+-- Matched on the name AND the map.
+WoW.areaNames[721] = "Gnomeregan"
+block("biome")._test.forget()
+WoW.equipped[13] = { id = 18469 }
+zone("Dun Morogh", "Gnomeregan", 0)
+eq(textOf("biome"), "Forest, Snowy, Mountain", "outdoor Gnomeregan: Dun Morogh's biomes, not Cavern")
+check(not tip():find("Cavern: active", 1, true), "the seal isn't active outside")
+zone("Gnomeregan", "", 90)
+eq(textOf("biome"), "|cff40ff40Cavern|r", "inside the dungeon (map 90): Cavern, the seal active")
+WoW.equipped[13] = nil
+-- An unreadable map: unknown, not a name-only guess.
+WoW.instanceMap = "secret"
+WoW.fire("ZONE_CHANGED"); WoW.tick()
+eq(textOf("biome"), "|cff888888?|r", "secret map: ?")
+-- An area the data marks unsure (a name shared on its own map): grey ?, never green.
+GlassPanel.BiomeData.unsure[12] = true
+block("biome")._test.forget()
+WoW.equipped[13] = { id = 19120 }   -- Rune of the Guard Captain: Forest
+zone("Elwynn Forest", "", 0)
+eq(textOf("biome"), "Forest|cff888888?|r", "unsure: marked, not green")
+check(tip():find("Forest & Grassland (maybe", 1, true), "tooltip: maybe")
+check(tip():find("	Forest: maybe", 1, true), "the rune: maybe, not active")
+GlassPanel.BiomeData.unsure[12] = nil
+WoW.equipped[13] = nil
+-- An area with no map in the data (no AreaTable row yet) matches by name alone.
+WoW.areaNames[16805] = "Somewhere New"
+block("biome")._test.forget()
+zone("Somewhere New", "", 2974)
+eq(textOf("biome"), "Swamp, Haunted, Cavern", "no map in the data: by name, on any map")
+check(GlassPanel.BiomeData.map[16805] == nil, "16805 has no map in the data")
+WoW.areaNames[16805] = nil
 
 -- A biome reached by the subzone alone (Booty Bay is its own area in Forest).
 WoW.areaNames[33] = nil

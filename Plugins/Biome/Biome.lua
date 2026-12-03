@@ -7,7 +7,11 @@
 -- Tools/biome_data.py. The areas' names come from C_Map.GetAreaInfo, so they
 -- are the client's own, in its locale. You're in a biome when the zone
 -- (GetZoneText, GetRealZoneText) or the subzone (GetSubZoneText) is one of its
--- areas. Unmeasured: that a name match agrees with the server every time.
+-- areas ON ITS MAP (GetInstanceInfo's instanceID, the continent outdoors):
+-- a dungeon and its outdoor entrance share a name (Gnomeregan 721 / 133).
+-- An area the generator found shared on its own map is "unsure" (grey ?,
+-- never green); one with no map in the data matches by name alone.
+-- Unmeasured: that this agrees with the server every time.
 -- Volcanic and Strongholds & Cities have no AreaGroup (their items are
 -- "doubled in X areas", decided by the server), so they can't be shown.
 --
@@ -21,25 +25,31 @@ local DATA = GlassPanel.BiomeData
 local GREY, GREEN = "|cff888888", "|cff40ff40"
 local SLOTS = 19   -- INVSLOT_FIRST_EQUIPPED .. INVSLOT_LAST_EQUIPPED (1-19)
 
--- name -> { [biome key] = true }, built from C_Map.GetAreaInfo once it names
--- something (an all-nil answer is tried again on the next repaint).
+-- "name@map" (or "name" for an area with no map in the data) ->
+-- { [biome key] = true | "unsure" }, built from C_Map.GetAreaInfo once it
+-- names something (an all-nil answer is tried again on the next repaint).
 local byName
+
+local function mark(t, k, key, sure)
+    t[k] = t[k] or {}
+    if t[k][key] ~= true then t[k][key] = sure and true or "unsure" end
+end
 
 local function names()
     if byName then return byName end
-    local map, any = {}, false
+    local out, any = {}, false
     for _, b in ipairs(DATA.biomes) do
         for _, id in ipairs(b.areas) do
             local n = P(C_Map.GetAreaInfo(id))
             if type(n) == "string" and n ~= "" then
-                map[n] = map[n] or {}
-                map[n][b.key] = true
+                local m = DATA.map[id]
+                mark(out, m and (n .. "@" .. m) or n, b.key, not DATA.unsure[id])
                 any = true
             end
         end
     end
-    if any then byName = map end
-    return map
+    if any then byName = out end
+    return out
 end
 
 local function text(fn)
@@ -47,15 +57,28 @@ local function text(fn)
     return type(v) == "string" and v ~= "" and v or nil
 end
 
--- The biomes here: { [key] = true }, the zone and the subzone; nil when the
--- zone can't be read.
+-- The map you're on: GetInstanceInfo's instanceID (8th), the continent
+-- outdoors. nil when it can't be read.
+local function currentMap()
+    local ok, id = pcall(function() return select(8, GetInstanceInfo()) end)
+    id = ok and P(id) or nil
+    return type(id) == "number" and id or nil
+end
+
+-- The biomes here: { [key] = true | "unsure" }, the zone and the subzone;
+-- nil when the zone or the map can't be read.
 local function here()
     local zone, real, sub = text(GetZoneText), text(GetRealZoneText), text(GetSubZoneText)
-    if not zone and not real then return nil end
-    local map, found = names(), {}
+    local m = currentMap()
+    if (not zone and not real) or not m then return nil end
+    local t, found = names(), {}
     for _, n in ipairs({ zone or false, real or false, sub or false }) do
-        if n and map[n] then
-            for key in pairs(map[n]) do found[key] = true end
+        if n then
+            for _, k in ipairs({ n .. "@" .. m, n }) do
+                for key, v in pairs(t[k] or {}) do
+                    if found[key] ~= true then found[key] = v end
+                end
+            end
         end
     end
     return found, zone or real, sub
@@ -94,7 +117,11 @@ local block = GlassPanel.RegisterBlock({
         local parts = {}
         for _, b in ipairs(DATA.biomes) do
             if found[b.key] then
-                parts[#parts + 1] = active[b.key] and (GREEN .. b.short .. "|r") or b.short
+                if found[b.key] ~= true then
+                    parts[#parts + 1] = b.short .. GREY .. "?|r"   -- a shared name: maybe
+                else
+                    parts[#parts + 1] = active[b.key] and (GREEN .. b.short .. "|r") or b.short
+                end
             end
         end
         if #parts == 0 then return GREY .. "None|r" end
@@ -104,7 +131,7 @@ local block = GlassPanel.RegisterBlock({
         local found, zone, sub = here()
         tt:AddLine("Biome")
         if not found then
-            tt:AddLine("Your zone can't be read right now.", 0.7, 0.7, 0.7, true)
+            tt:AddLine("Your zone or map can't be read right now.", 0.7, 0.7, 0.7, true)
         else
             tt:AddDoubleLine("Zone", zone, 1, 0.82, 0, 1, 1, 1)
             if sub and sub ~= zone then tt:AddDoubleLine("Subzone", sub, 1, 0.82, 0, 1, 1, 1) end
@@ -112,7 +139,11 @@ local block = GlassPanel.RegisterBlock({
             for _, b in ipairs(DATA.biomes) do
                 if found[b.key] then
                     if not any then tt:AddLine(" ") end
-                    tt:AddLine(b.name, 1, 1, 1)
+                    if found[b.key] == true then
+                        tt:AddLine(b.name, 1, 1, 1)
+                    else
+                        tt:AddLine(b.name .. " (maybe: another place here has this name)", 0.7, 0.7, 0.7, true)
+                    end
                     any = true
                 end
             end
@@ -129,8 +160,10 @@ local block = GlassPanel.RegisterBlock({
                 local link = P(GetInventoryItemLink("player", g.slot))
                 if type(link) ~= "string" then link = "item " .. g.id end
                 local b = biome(g.key)
-                if found and found[g.key] then
+                if found and found[g.key] == true then
                     tt:AddDoubleLine(link, b.short .. ": active", 1, 1, 1, 0.25, 1, 0.25)
+                elseif found and found[g.key] then
+                    tt:AddDoubleLine(link, b.short .. ": maybe", 1, 1, 1, 0.7, 0.7, 0.7)
                 else
                     tt:AddDoubleLine(link, b.short, 1, 1, 1, 0.6, 0.6, 0.6)
                 end
