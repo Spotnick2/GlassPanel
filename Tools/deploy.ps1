@@ -17,13 +17,17 @@
     copy gets "dev". The repo copy is never modified.
 
     The probes under Tools\<X>Probe are ForeverProbe modules: -Probe deploys
-    them too, -ProbeOnly only them. Either deploys the ForeverProbe checkout
-    first ($env:FOREVERPROBE, else ..\ForeverProbe), since a probe without its
-    host doesn't load. Players never get a probe: it isn't packaged.
+    them too, -ProbeOnly only them, each through the ForeverProbe checkout's
+    own deploy.ps1 -Module ($env:FOREVERPROBE, else ..\ForeverProbe, #185): it
+    deploys the host first (a probe without it doesn't load), refuses a module
+    that doesn't depend on it, lists a missing file or fails luac -p (copying
+    nothing, the host included), lints its globals, stamps the copied TOC with
+    ## X-FP-Commit and removes files the module no longer lists. Players never
+    get a probe: it isn't packaged.
 
     Usage:
         pwsh Tools/deploy.ps1
-        pwsh Tools/deploy.ps1 -Probe        # ...and the probes (RestProbe)
+        pwsh Tools/deploy.ps1 -Probe        # ...and the probes (LayerProbe, RestProbe, AmmoProbe)
         pwsh Tools/deploy.ps1 -ProbeOnly    # just the probes
         pwsh Tools/deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
 #>
@@ -42,32 +46,24 @@ if (-not (Test-Path $AddOnsPath)) { Write-Error "AddOns path not found: $AddOnsP
 # and delete every file just copied.
 $AddOnsPath = (Resolve-Path -LiteralPath $AddOnsPath).ProviderPath
 
-# The probes: the ForeverProbe host first (a probe has ## Dependencies:
-# ForeverProbe, so without it the client loads none), then each Tools\<X>Probe
-# as AddOns\<X>Probe, its TOC and Lua only.
+# The probes: each Tools\<X>Probe through ForeverProbe's deploy.ps1 -Module
+# (#185), which deploys the host, then checks, lints, stamps and copies the
+# module to AddOns\<X>Probe. A refused module stops here, untouched.
 $ForeverProbe = if ($env:FOREVERPROBE) { $env:FOREVERPROBE } else { Join-Path (Split-Path -Parent $RepoRoot) "ForeverProbe" }
 function Deploy-Probes {
     if (-not (Test-Path -LiteralPath (Join-Path $ForeverProbe "Tools\deploy.ps1"))) {
         Write-Error "ForeverProbe checkout not found at $ForeverProbe (clone github.com/Spotnick2/ForeverProbe there, or set `$env:FOREVERPROBE)"
         exit 1
     }
-    & pwsh -NoProfile -File (Join-Path $ForeverProbe "Tools\deploy.ps1") -AddOnsPath $AddOnsPath
-    if ($LASTEXITCODE -ne 0) { Write-Error "ForeverProbe deploy refused; the probes were not touched"; exit 1 }
     foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $RepoRoot "Tools") -Directory -Filter "*Probe") {
-        $dest = Join-Path $AddOnsPath $dir.Name
-        Write-Host "Deploying $($dir.Name) -> $dest" -ForegroundColor Cyan
-        New-Item -ItemType Directory -Force -Path $dest | Out-Null
-        Get-ChildItem -LiteralPath $dir.FullName -File | Where-Object { $_.Extension -in ".toc", ".lua" } |
-            ForEach-Object {
-                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $dest $_.Name) -Force
-                Write-Host "  $($_.Name)"
-            }
+        & pwsh -NoProfile -File (Join-Path $ForeverProbe "Tools\deploy.ps1") -AddOnsPath $AddOnsPath -Module $dir.FullName
+        if ($LASTEXITCODE -ne 0) { Write-Error "probe deploy refused ($($dir.Name))"; exit 1 }
     }
 }
 if ($ProbeOnly) {
     Deploy-Probes
     Write-Host ""
-    Write-Host "In game: /reload, then /fp steps rest rested" -ForegroundColor Green
+    Write-Host "In game: /reload, then /fp (e.g. /fp steps rest rested, /fp steps layer guids, /fp steps ammo thrown)" -ForegroundColor Green
     exit 0
 }
 

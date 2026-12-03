@@ -570,13 +570,13 @@ There's no build system. The Lua 5.1 toolchain is at `C:\Program Files (x86)\Lua
 pwsh tests\run.ps1                                                 # WowTestKit at the pin: luac -p on every TOC's .lua files (core + plugins) + every tests\test_*.lua
 & 'C:\Program Files (x86)\Lua\5.1\lua.exe' tests\test_engine.lua  # one test, run from the repo root
 pwsh Tools\deploy.ps1                                              # LibGlass -> AddOns\GlassPanel\Libs, core -> AddOns\GlassPanel, each Plugins\X -> AddOns\<toc name>
-pwsh Tools\deploy.ps1 -Probe                                       # ...and ForeverProbe + each Tools\<X>Probe (-ProbeOnly: just those)
+pwsh Tools\deploy.ps1 -Probe                                       # ...and each Tools\<X>Probe through ForeverProbe's deploy.ps1 -Module (-ProbeOnly: just those)
 ```
 
 Both need the LibGlass checkout at `..\LibGlass` (or `$env:LIBGLASS`) and the LibTaxiTime checkout at
 `..\LibTaxiTime` (or `$env:LIBTAXITIME`).
 
-- Default AddOns path: `C:\Program Files (x86)\World of Warcraft\_classic_beta_\Interface\AddOns`
+- Default AddOns path: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`
   (`-AddOnsPath` to override).
 - Deploy rewrites `## Version: @project-version@` to `dev` in the deployed copy only. Never
   commit a literal version over that token.
@@ -584,7 +584,9 @@ Both need the LibGlass checkout at `..\LibGlass` (or `$env:LIBGLASS`) and the Li
   enabled and **not flagged out of date**. `/reload` loads a brand-new addon folder too; exit the
   client fully only to test persistence.
 - **Probes** (`Tools\<X>Probe`) are ForeverProbe modules (`References\Docs\PROBES.md`, the host's
-  `docs/GUIDE.md`): `/fp` console and their own saved log, never chat; guided procedures with
+  `docs/GUIDE.md`), deployed by ForeverProbe's own `Tools\deploy.ps1 -Module` (#185: it deploys the
+  host, refuses a bad module before copying anything, lints its globals and stamps `## X-FP-Commit`
+  on the copied TOC): `/fp` console and their own saved log, never chat; guided procedures with
   `Probe:Steps`; results read from `WTF\...\SavedVariables\<X>Probe.lua` and `ForeverProbe.lua`
   after the owner's `/reload`, and written to `docs/FOREVER-PROBE.md`. `.pkgmeta` ignores `Tools`, so
   they never ship. **Probe tests run locally only** (ForeverProbe is private: no token, no pin, no
