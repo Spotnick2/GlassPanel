@@ -335,14 +335,24 @@ local function build()
     return s
 end
 
--- After a fresh scan: the alert hears a sure count only.
-local alertKind
+-- After a fresh scan: the alert hears a sure count only. A thrown weapon whose
+-- durability has been read this baseline is heard by its durability only: a
+-- read that falls back to the stack count (1) is for the bar, never a
+-- "critical" crossing (#178 review). The first durability reading after
+-- counts starts a new baseline (a count and a durability aren't one scale).
+local alertKind, alertDurable
 local function report(s)
     if s.kind ~= alertKind then
-        alertKind = s.kind
+        alertKind, alertDurable = s.kind, false
         alert.Reset()
     end
     if not s.kind or s.count == nil or s.unsure then return end
+    if s.durability and not alertDurable then
+        alertDurable = true
+        alert.Reset()
+    elseif not s.durability and alertDurable then
+        return
+    end
     local l = levelFor(s)
     if s.durability then
         alert.Set(l, "Thrown weapon " .. (l == 2 and "nearly broken" or "wearing down") .. ": "

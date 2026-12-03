@@ -387,7 +387,9 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   `GlassPanelAmmoDB.thresholds[CLASS]` (defaults hunter 600/200, warrior and rogue 100/40; a
   corrupt pair falls back), set in a small window (left-click or the plugin option button).
   **Alert** (#130, option, `GlassPanelAmmoDB.alert`, off by default): `API.LevelAlert` on a sure count
-  only (not `unsure`); new thresholds or another kind reset its baseline.
+  only (not `unsure`); new thresholds or another kind reset its baseline. A thrown weapon whose durability
+  was read is heard by durability only: a read that falls back to the stack count (1) is for the bar, never
+  an alert (#178 review); the first durability reading after counts starts a new baseline.
   **Measured (70338, hunter):** the ammo slot's count totals that ammo across the bags (1,100 =
   six quiver stacks), as in Vanilla. **Unmeasured:** `UnitUsesAmmo` for warriors and rogues; the thrown count, and whether it includes the same weapon
   in the bags (the tooltip would count those twice). stubs/ammo.lua wraps `C_Item.GetItemInfoInstant`

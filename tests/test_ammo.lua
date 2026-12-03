@@ -374,6 +374,26 @@ do
     refresh()
     check(block("ammo")._test.state().unsure, "the count is unsure")
     eq(#WoW.warnings, n, "unsure count: nothing said")
+    -- A thrown weapon with durability (#178 review): an unreadable durability
+    -- falls back to the stack count (1) on the bar, but never reaches the alert.
+    setup("ROGUE", THROWN, nil, nil, { [0] = { slots = 1, free = 0, family = 0, items = {} } })
+    WoW.invCount[18] = 1
+    WoW.gear[18] = { cur = 80, max = 100 }; refresh()
+    eq(#WoW.warnings, n, "80/100: the baseline, nothing said")
+    WoW.gear[18].cur = "secret"; refresh()
+    eq(block("ammo")._test.state().count, 1, "unreadable durability: the stack count on the bar")
+    eq(#WoW.warnings, n, "and no 'critical: 1 left' from that fallback")
+    WoW.gear[18].cur = 80; refresh()
+    eq(#WoW.warnings, n, "readable again at 80: nothing said")
+    WoW.gear[18].cur = 29; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+    eq(WoW.warnings[n + 1] and WoW.warnings[n + 1].text, "Thrown weapon wearing down: 29/100 durability.",
+        "real wear is still said")
+    WoW.gear[18].cur = "secret"; refresh()
+    WoW.gear[18].cur = 9; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+    eq(WoW.warnings[n + 2] and WoW.warnings[n + 2].text, "Thrown weapon nearly broken: 9/100 durability.",
+        "the fallback didn't use up the critical level")
+    eq(#WoW.warnings, n + 2, "said once each")
+    WoW.gear = {}
     opt.set(false)
     eq(GlassPanelAmmoDB.alert, nil, "off is stored as nothing")
 end
