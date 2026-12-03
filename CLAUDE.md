@@ -310,6 +310,47 @@ core's `ADDON_LOADED`.
   `PLAYER_ENTERING_WORLD` or when a setting change brings the replacement on). The bar text reads
   only `GetTotals()`.
   GlassPanel keeps no character list (forgetting is AltStable's).
+- **`Plugins\Broker`** (#179): other addons' **LibDataBroker-1.1 data sources** as blocks (Titan's
+  `TitanLDB.lua` is the data reference), one block per broker the player **picks** (all off by default) in
+  an `API.Picker{ ordered = false }` chooser opened from its `GlassPanel.RegisterOptions` button (no block
+  of its own to carry it). Picks by broker name, account-wide (`GlassPanelBrokerDB.picks`); ids
+  `ldb:<name>`. **Data sources only** (launchers: GlassMiniMapBar); `COVERED` leaves out a broker a plugin
+  of ours shows (AltStable's, while `GlassPanelAltStable` is loaded, `C_AddOns.IsAddOnLoaded`). Blocks made at
+  `PLAYER_LOGIN` (every addon's files have run), then on `LibDataBroker_DataObjectCreated` and
+  `..._AttributeChanged__type`; any attribute change `GlassPanel.Refresh`es the block. Text, else value +
+  suffix (a secret: grey `?`); label (else the name) is the `caption`; `icon` is a **function** (+ `iconCoords`,
+  else the whole texture, as Titan); clicks get our button; the hover in Titan's order: a `tooltip` frame
+  (placed, shown, hidden here), then `OnEnter`/`OnLeave` (`onEnter` returns true), then `OnTooltipShow`
+  on our GameTooltip, else label and text; leaving runs the matching cleanup (our frame hidden, or the broker's
+`OnLeave`; the core hides GameTooltip only when it drew it). A secret reaches us only in the creation table
+(LDB's setter compares old and new: a later secret throws in the broker's code). A picked broker that turns
+launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row stays until /reload: no
+  unregister). **Bundles** LibDataBroker-1.1 (MINOR 4) and CallbackHandler-1.0 (MINOR 8) in its own
+  `Libs\` (committed, GuildSpy's copies, LDB = tekkub's upstream; not externals, so EMBEDDED-LIBRARIES
+  section 3 doesn't apply); deploy copies a plugin's `Libs\` (`-OwnLibs`), CI allows its CallbackHandler
+  LICENSE.txt, `test_toc` exempts `/Libs/` files from the namespace line. The core's contract grew for it
+  (additive): `icon` as a function (`Bar.lua`'s `iconAnswer`: plain file ID or path, coords four finite
+  numbers, else recorded `<id>:icon`), `onEnter`/`onLeave` (`hoverTaken`: no tooltip, none redrawn, not hidden on leave),
+  `RegisterOptions`, the Picker's `ordered`.
+- **`Plugins\Biome`** (#186): the biomes you're in and whether equipped biome gear applies. No biome API:
+  a biome is the **AreaGroup** its items' equip spells require (`SpellCastingRequirements.RequiredAreasID`;
+  71139: Forest 9161, Desert 9097, Swamp 9162, Wasteland 9163, Snowy 9164, Mountainous 9165, Haunted 9202,
+  Cavernous 9324). `Data.lua` is **generated** by `Tools\biome_data.py` from the newest tables in
+  `References\Forever\db` (area ids per biome, each area's map, item id -> biome and spell; run it again after a
+  build changes them), never edited by hand; it **refuses tables from different builds** (a partial refresh
+  once put Duskwood back in Swamp). Area names from `C_Map.GetAreaInfo` (the client's locale; asked once a
+  session, again while it names nothing); in a biome when `GetZoneText`/`GetRealZoneText` or `GetSubZoneText`
+  is one of its names **on its map** (`GetInstanceInfo`'s 8th return, `instanceID`, against
+  `AreaTable.ContinentID`): a dungeon and its outdoor entrance share a name (Gnomeregan 721 on map 90, 133 in
+  Dun Morogh), and only the dungeon is Cavernous. An area also counts, sure, on each instance map whose
+  `Map.AreaTableID` is that area (BRD's 1584 is on map 0, its instance is 230 where a newer row 17803 isn't
+  Cavernous; also BRS 229, Stockade 35, Sunken Temple 109, Onyxia 249). An area named the same as another on its own map outside
+  one of its biomes, even through its parent zones, is `unsure` (none on 71139): grey `?`, never green; an area
+  with no AreaTable row (16 on 71139) matches by name alone; an unreadable map is `?`. **Unmeasured**: that
+  this agrees with the server. Bar: short names, green where an equipped item's bonus applies, grey `None`,
+  `?` when the zone or map can't be read. Volcanic and Strongholds & Cities
+  have no AreaGroup (their items are "doubled in X areas"): not shown, said in the tooltip. Whether the
+  equip aura is on the player only inside its areas (`GetPlayerAuraBySpellID`) is unmeasured.
 - **`Plugins\Bags`** (#13): used/total over normal bags (family 0; ids from `Enum.BagIndex`);
   special bags (quiver, soul bag, the reagent slot) are listed apart and not counted. An unreadable
   bag (free count or family) is left out and flagged with a grey `?`. Left-click: `ToggleAllBags`.
@@ -441,7 +482,7 @@ texture names only grow; instances; upgrade rules).
   a dev copy comes from the LibGlass checkout (`$env:LIBGLASS`, default `..\LibGlass`) through its
   own `Tools\deploy.ps1`, which `Tools\deploy.ps1` here calls first (a refusal leaves the deployed
   addon untouched). The tests load the same checkout and fail loudly without one.
-- **The pin:** `.pkgmeta` pins a commit or tag (`r12` since #143: fonts follow the client's locale, the copy tested in game for v1.0.1; r11 since #96: Pearl; r9 since #93: `API.Window`'s reflective shell is r9's `Glass.Reflect`; r7: the smoked wash goes through r7's `SetWash`; r6's clean preset for the zoomed XP+ bar; the bar's tint needs r3's
+- **The pin:** `.pkgmeta` pins a commit or tag (`r13` since v1.1.0: additive (`Glass.Button`, unused here), the copy tested in game for that release; r12 since #143: fonts follow the client's locale, the copy tested in game for v1.0.1; r11 since #96: Pearl; r9 since #93: `API.Window`'s reflective shell is r9's `Glass.Reflect`; r7: the smoked wash goes through r7's `SetWash`; r6's clean preset for the zoomed XP+ bar; the bar's tint needs r3's
   `SetSurfaceTint`), **never `tag: latest`**, and **no comment on a
   value line** (the packager keeps it in the value). Bump it only in a release made anyway: players
   get library fixes earlier through whichever glass addon ships the newest copy (LibStub runs that
