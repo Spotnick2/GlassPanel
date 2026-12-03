@@ -4,7 +4,7 @@ A Forever "biome" is an AreaGroup: the RequiredAreasID of a biome item's equip
 spell (SpellCastingRequirements). This reads the newest saved build of each
 table in C:\\Projects\\WoW\\References\\Forever\\db (fetch a new build first with
 References\\Tools\\Wago\\wago.py get SpellCastingRequirements AreaGroupMember
-AreaTable ItemEffect ItemXItemEffect: all five must be from one build) and
+AreaTable Map ItemEffect ItemXItemEffect: all six must be from one build) and
 writes:
 
   - each biome's area ids (names come from C_Map.GetAreaInfo in game, in the
@@ -40,7 +40,7 @@ ON_EQUIP = "1"   # ItemEffect.TriggerType
 
 
 BUILD_RE = re.compile(r"-(\d+\.\d+\.\d+\.\d+)\.csv$")
-TABLES = ["spellcastingrequirements", "areagroupmember", "areatable", "itemeffect", "itemxitemeffect"]
+TABLES = ["spellcastingrequirements", "areagroupmember", "areatable", "map", "itemeffect", "itemxitemeffect"]
 
 
 def build_of(path):
@@ -113,6 +113,17 @@ def main():
                 if o != a and g not in groups_of(o):
                     unsure.add(a)
 
+    # The instance maps that name a biome area as theirs (Map.AreaTableID, #187
+    # review): Blackrock Depths' area 1584 sits on map 0, but its instance is
+    # map 230 (where a newer row, 17803, shares the name outside Cavernous).
+    # The Map table's own link is authoritative for that map: never unsure.
+    instance = defaultdict(list)
+    members = {a for ids in areas.values() for a in ids}
+    for r in t["map"]:
+        a, m = int(r["AreaTableID"]), int(r["ID"])
+        if a in members and m != area_map.get(a):
+            instance[a].append(m)
+
     spell_group = {}
     for r in req:
         g = int(r["RequiredAreasID"])
@@ -158,6 +169,9 @@ def main():
     for i in range(0, len(ids), 8):
         out.append("        " + " ".join(f"[{a}] = {area_map[a]}," for a in ids[i:i + 8]))
     out.append("    },")
+    out.append("    -- areaID = { instance map ids } whose Map.AreaTableID is that area (matched as sure).")
+    out.append("    instance = { " + " ".join(
+        f"[{a}] = {{ {', '.join(str(m) for m in sorted(instance[a]))} }}," for a in sorted(instance)) + " },")
     out.append("    -- Areas whose name is shared on their map with an area outside one of their biomes.")
     out.append("    unsure = { " + " ".join(f"[{a}] = true," for a in sorted(unsure)) + " },")
     out.append("    -- itemID = { biome key, spell id }: an on-equip spell that needs the biome.")
@@ -174,7 +188,7 @@ def main():
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out))
     print(f"wrote {OUT} from {build}: {sum(len(v) for v in areas.values())} areas, {len(items)} items, "
-          f"{len(area_map)} with a map, unsure {sorted(unsure)}")
+          f"{len(area_map)} with a map, instance maps {dict(sorted(instance.items()))}, unsure {sorted(unsure)}")
 
 
 if __name__ == "__main__":

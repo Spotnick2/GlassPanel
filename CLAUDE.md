@@ -342,7 +342,9 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   session, again while it names nothing); in a biome when `GetZoneText`/`GetRealZoneText` or `GetSubZoneText`
   is one of its names **on its map** (`GetInstanceInfo`'s 8th return, `instanceID`, against
   `AreaTable.ContinentID`): a dungeon and its outdoor entrance share a name (Gnomeregan 721 on map 90, 133 in
-  Dun Morogh), and only the dungeon is Cavernous. An area named the same as another on its own map outside
+  Dun Morogh), and only the dungeon is Cavernous. An area also counts, sure, on each instance map whose
+  `Map.AreaTableID` is that area (BRD's 1584 is on map 0, its instance is 230 where a newer row 17803 isn't
+  Cavernous; also BRS 229, Stockade 35, Sunken Temple 109, Onyxia 249). An area named the same as another on its own map outside
   one of its biomes, even through its parent zones, is `unsure` (none on 71139): grey `?`, never green; an area
   with no AreaTable row (16 on 71139) matches by name alone; an unreadable map is `?`. **Unmeasured**: that
   this agrees with the server. Bar: short names, green where an equipped item's bonus applies, grey `None`,

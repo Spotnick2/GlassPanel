@@ -54,6 +54,20 @@ check(not tip():find("Cavern: active", 1, true), "the seal isn't active outside"
 zone("Gnomeregan", "", 90)
 eq(textOf("biome"), "|cff40ff40Cavern|r", "inside the dungeon (map 90): Cavern, the seal active")
 WoW.equipped[13] = nil
+-- Instance maps linked by Map.AreaTableID (#187 review): Blackrock Depths'
+-- Cavernous area 1584 is on map 0 in AreaTable; its instance is map 230.
+eq(GlassPanel.BiomeData.instance[1584][1], 230, "BRD's instance map in the data")
+eq(GlassPanel.BiomeData.instance[2159][1], 249, "Onyxia's Lair's (its area is on map 1)")
+WoW.areaNames[1584] = "Blackrock Depths"
+block("biome")._test.forget()
+WoW.equipped[13] = { id = 18469 }
+zone("Blackrock Depths", "", 230)
+eq(textOf("biome"), "|cff40ff40Cavern|r", "inside BRD (map 230): Cavern, the seal active")
+zone("Blackrock Depths", "", 0)
+eq(textOf("biome"), "|cff40ff40Cavern|r", "on map 0 too (the area's own map)")
+zone("Blackrock Depths", "", 90)
+eq(textOf("biome"), "|cff888888None|r", "another map: not BRD")
+WoW.equipped[13] = nil
 -- An unreadable map: unknown, not a name-only guess.
 WoW.instanceMap = "secret"
 WoW.fire("ZONE_CHANGED"); WoW.tick()

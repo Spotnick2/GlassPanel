@@ -9,6 +9,8 @@
 -- (GetZoneText, GetRealZoneText) or the subzone (GetSubZoneText) is one of its
 -- areas ON ITS MAP (GetInstanceInfo's instanceID, the continent outdoors):
 -- a dungeon and its outdoor entrance share a name (Gnomeregan 721 / 133).
+-- An area also counts on the instance maps that name it (Map.AreaTableID:
+-- Blackrock Depths' area 1584 is on map 0, its instance is map 230).
 -- An area the generator found shared on its own map is "unsure" (grey ?,
 -- never green); one with no map in the data matches by name alone.
 -- Unmeasured: that this agrees with the server every time.
@@ -42,8 +44,14 @@ local function names()
         for _, id in ipairs(b.areas) do
             local n = P(C_Map.GetAreaInfo(id))
             if type(n) == "string" and n ~= "" then
-                local m = DATA.map[id]
-                mark(out, m and (n .. "@" .. m) or n, b.key, not DATA.unsure[id])
+                local m, inst = DATA.map[id], DATA.instance[id]
+                if m or inst then
+                    if m then mark(out, n .. "@" .. m, b.key, not DATA.unsure[id]) end
+                    -- An instance map whose Map.AreaTableID is this area: sure there.
+                    for _, im in ipairs(inst or {}) do mark(out, n .. "@" .. im, b.key, true) end
+                else
+                    mark(out, n, b.key, not DATA.unsure[id])
+                end
                 any = true
             end
         end
