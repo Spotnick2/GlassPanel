@@ -109,6 +109,25 @@ check(has("Yellow below 100, red below 40."), "rogue defaults")
 WoW.usesAmmo = false; refresh()
 eq(textOf("ammo"), ICON(1004) .. "|cffffd20075|r", "thrown doesn't depend on UnitUsesAmmo")
 
+-- Thrown with durability (Forever: it doesn't stack, it wears down): cur/max, coloured by
+-- the fraction left, not the class's count thresholds.
+setup("ROGUE", THROWN, nil, nil, {
+    [0] = { slots = 1, free = 0, family = 0, items = { { id = THROWN, count = 1 } } },
+})
+WoW.invCount[18] = 1
+WoW.gear[18] = { cur = 80, max = 100 }; refresh()
+eq(textOf("ammo"), ICON(1004) .. "|cffffffff80|r|cff888888/100|r", "thrown with durability: cur/max, white")
+check(has("Durability\t80 / 100 (80%)"), "durability in the tooltip")
+check(has("Spares in your bags\t1"), "a spare in the bags")
+check(has("Yellow below 30%, red below 10% durability."), "the durability thresholds, not the class's counts")
+WoW.gear[18].cur = 29; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+eq(textOf("ammo"), ICON(1004) .. "|cffffd20029|r|cff888888/100|r", "a throw wears it down: yellow under 30%")
+WoW.gear[18].cur = 9; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+eq(textOf("ammo"), ICON(1004) .. "|cffff40409|r|cff888888/100|r", "red under 10%")
+WoW.gear[18].cur = "secret"; refresh()
+eq(textOf("ammo"), ICON(1004) .. "|cffff40401|r", "unreadable durability: the stack count, as before")
+WoW.gear = {}
+
 -- A warrior with a bow; the client says no ammo is used: no block.
 setup("WARRIOR", BOW, ARROWS, 30); refresh()
 eq(textOf("ammo"), ICON(2001) .. "|cffff404030|r", "warrior: red under 40")
@@ -355,6 +374,26 @@ do
     refresh()
     check(block("ammo")._test.state().unsure, "the count is unsure")
     eq(#WoW.warnings, n, "unsure count: nothing said")
+    -- A thrown weapon with durability (#178 review): an unreadable durability
+    -- falls back to the stack count (1) on the bar, but never reaches the alert.
+    setup("ROGUE", THROWN, nil, nil, { [0] = { slots = 1, free = 0, family = 0, items = {} } })
+    WoW.invCount[18] = 1
+    WoW.gear[18] = { cur = 80, max = 100 }; refresh()
+    eq(#WoW.warnings, n, "80/100: the baseline, nothing said")
+    WoW.gear[18].cur = "secret"; refresh()
+    eq(block("ammo")._test.state().count, 1, "unreadable durability: the stack count on the bar")
+    eq(#WoW.warnings, n, "and no 'critical: 1 left' from that fallback")
+    WoW.gear[18].cur = 80; refresh()
+    eq(#WoW.warnings, n, "readable again at 80: nothing said")
+    WoW.gear[18].cur = 29; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+    eq(WoW.warnings[n + 1] and WoW.warnings[n + 1].text, "Thrown weapon wearing down: 29/100 durability.",
+        "real wear is still said")
+    WoW.gear[18].cur = "secret"; refresh()
+    WoW.gear[18].cur = 9; WoW.fire("UPDATE_INVENTORY_DURABILITY"); WoW.tick()
+    eq(WoW.warnings[n + 2] and WoW.warnings[n + 2].text, "Thrown weapon nearly broken: 9/100 durability.",
+        "the fallback didn't use up the critical level")
+    eq(#WoW.warnings, n + 2, "said once each")
+    WoW.gear = {}
     opt.set(false)
     eq(GlassPanelAmmoDB.alert, nil, "off is stored as nothing")
 end
