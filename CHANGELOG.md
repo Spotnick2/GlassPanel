@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: Glass Panel [Biome] shows which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy, Mountainous, Haunted, Cavernous), taken from the game's own area lists. A biome turns green when one of your equipped items has a bonus there, such as the Royal Seal of Eldre'Thalas's Spirit in Cavernous areas, and the tooltip lists your biome gear and whether it's active. Volcanic and Strongholds & Cities aren't shown: the game doesn't list their areas.
+
 ## v1.1.0
 
 - New: Glass Panel [Broker] puts other addons' LibDataBroker data sources on the bar, the way Titan Panel does: each one is a block of its own, which you move, hide and caption like the others. They're all off until you pick them under "Data brokers" in Options > AddOns > Glass Panel. Launchers (minimap-button addons) aren't listed, and neither is AltStable's while Glass Panel [AltStable] is on, since that block already shows it.
