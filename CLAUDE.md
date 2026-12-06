@@ -490,9 +490,13 @@ texture names only grow; instances; upgrade rules).
 - **How it's embedded:** in the **core only** (plugins depend on the core and use
   `GlassPanel.Glass`). `.pkgmeta` externals put it in `Libs\LibGlass-1.0\` (the only supported
   path: `MEDIA` is derived from it), and the core TOC loads its XML first. `Libs/` is gitignored;
-  a dev copy comes from the LibGlass checkout (`$env:LIBGLASS`, default `..\LibGlass`) through its
-  own `Tools\deploy.ps1`, which `Tools\deploy.ps1` here calls first (a refusal leaves the deployed
-  addon untouched). The tests load the same checkout and fail loudly without one.
+  a dev copy goes through the library's own `Tools\deploy.ps1`, which `Tools\deploy.ps1` here calls
+  first (a refusal leaves the deployed addon untouched). **The deploy takes it at the `.pkgmeta`
+  pin** (#195): `References\Tools\Use-LibAt.ps1 -Pin -KeepSet` makes a clean cached copy and prints
+  its commit; an `$env:LIBGLASS` already set wins (`Use-LibAt -Lib LibGlass -PR <n> -Deploy`); a pin
+  that can't be resolved deploys nothing; `-SiblingLibs` takes `$env:LIBGLASS`, else `..\LibGlass`,
+  as it is (local library work). The tests load `$env:LIBGLASS`, else `..\LibGlass`, and fail
+  loudly without one.
 - **The pin:** `.pkgmeta` pins a commit or tag (`r13` since v1.1.0: additive (`Glass.Button`, unused here), the copy tested in game for that release; r12 since #143: fonts follow the client's locale, the copy tested in game for v1.0.1; r11 since #96: Pearl; r9 since #93: `API.Window`'s reflective shell is r9's `Glass.Reflect`; r7: the smoked wash goes through r7's `SetWash`; r6's clean preset for the zoomed XP+ bar; the bar's tint needs r3's
   `SetSurfaceTint`), **never `tag: latest`**, and **no comment on a
   value line** (the packager keeps it in the value). Bump it only in a release made anyway: players
@@ -525,7 +529,8 @@ from `C_TaxiMap`, Frequent Flier's node readable; its 20% is still unmeasured.
   `move-folders` moves: EMBEDDED-LIBRARIES section 3); the core TOC loads its XML right after LibGlass's. It starts
   nothing (no frame, hook or event) until the Flight plugin adds its store, so the core carries it idle when Flight
   is off. `.pkgmeta` pins it (`tag: r2` since #147: routes from 1.60.1.70938; never `latest`); deploy hands
-  the copy to its `Tools\deploy.ps1` (`$env:LIBTAXITIME`, default `..\LibTaxiTime`); the tests load it through
+  the copy at the pin to its `Tools\deploy.ps1`, as LibGlass (`-SiblingLibs`: `$env:LIBTAXITIME`, else
+  `..\LibTaxiTime`); the tests load it through
   the harness's `EMBEDDED` table; CI fetches the pin (`tests/fetch_lib.sh LibTaxiTime-1.0`) and asserts the zip
   holds exactly its XML, the files it loads and LICENSE.
 - **Pin bumps are lazy** (a release made anyway), as for LibGlass.
@@ -591,12 +596,14 @@ There's no build system. The Lua 5.1 toolchain is at `C:\Program Files (x86)\Lua
 ```powershell
 pwsh tests\run.ps1                                                 # WowTestKit at the pin: luac -p on every TOC's .lua files (core + plugins) + every tests\test_*.lua
 & 'C:\Program Files (x86)\Lua\5.1\lua.exe' tests\test_engine.lua  # one test, run from the repo root
-pwsh Tools\deploy.ps1                                              # LibGlass -> AddOns\GlassPanel\Libs, core -> AddOns\GlassPanel, each Plugins\X -> AddOns\<toc name>
+pwsh Tools\deploy.ps1                                              # LibGlass, LibTaxiTime at their .pkgmeta pins -> AddOns\GlassPanel\Libs, core -> AddOns\GlassPanel, each Plugins\X -> AddOns\<toc name>
+pwsh Tools\deploy.ps1 -SiblingLibs                                 # ...with ..\LibGlass and ..\LibTaxiTime as they are (local library work)
 pwsh Tools\deploy.ps1 -Probe                                       # ...and each Tools\<X>Probe through ForeverProbe's deploy.ps1 -Module (-ProbeOnly: just those)
 ```
 
-Both need the LibGlass checkout at `..\LibGlass` (or `$env:LIBGLASS`) and the LibTaxiTime checkout at
-`..\LibTaxiTime` (or `$env:LIBTAXITIME`).
+The tests need the LibGlass checkout at `..\LibGlass` (or `$env:LIBGLASS`) and the LibTaxiTime checkout
+at `..\LibTaxiTime` (or `$env:LIBTAXITIME`). The deploy takes both at their pins (#195, `Use-LibAt.ps1`;
+it needs the network the first time a pin is fetched), or the checkouts with `-SiblingLibs`.
 
 - Default AddOns path: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`
   (`-AddOnsPath` to override).
