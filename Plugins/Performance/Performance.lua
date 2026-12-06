@@ -179,8 +179,7 @@ local block = GlassPanel.RegisterBlock({
           note = "World latency, the one combat feels. Both are in the tooltip.",
           get = function() return shows("latency") end, set = function(on) setShow("latency", on) end },
         { label = "Memory on the bar",
-          note = "The whole UI's Lua memory, Blizzard's included: a little more than the tooltip's addon total. "
-              .. "With all three off, the frame rate shows.",
+          note = "The whole UI's Lua memory, Blizzard's included. With all three off, the frame rate shows.",
           get = function() return shows("memory") end, set = function(on) setShow("memory", on) end },
     },
 })
