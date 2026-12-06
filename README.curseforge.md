@@ -26,7 +26,16 @@ Every fight gets a timer, on the bar or floating on your screen as a little glas
 up only in combat. On a flight path, a bar shows where you're headed and counts down to landing,
 learning from your previous flights.
 
-## New: is your biome gear working here?
+## New: how is your game running?
+
+Frame rate and latency, right on the bar, in green while all is well and turning yellow, then red,
+when it isn't. Hover **Performance** for your home and world latency, your bandwidth, and which
+addons use the most memory. Choose what the bar shows in its options: frame rate, latency, memory,
+or any mix.
+
+![The Performance block and its tooltip: frame rate, latency, bandwidth, memory and the addons using the most](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/performance.png)
+
+## Is your biome gear working here?
 
 Some of Forever's gear only shines in the right place: more Spirit deep in a cave, a bonus that
 only counts in the snow. **Biome** tells you which biomes you're standing in, and **lights up green
