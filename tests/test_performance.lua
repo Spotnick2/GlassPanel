@@ -32,6 +32,11 @@ WoW.perf.fps, WoW.perf.world = 144, 20
 WoW.tick(1.1); WoW.tick()
 eq(textOf("performance"), "|cff40ff40144|r fps  |cff40ff4020|r ms", "interval repaint")
 
+-- The memory option says what the bar's number is: gcinfo(), the whole UI's
+-- Lua heap, not the tooltip's addon total (Codex P3 on #197).
+check(opt("Memory on the bar").note:find("whole UI's Lua memory", 1, true), "memory note: the whole UI")
+check(not opt("Memory on the bar").note:find("Every addon's memory", 1, true), "memory note: not the addon sum")
+
 -- The options: memory on, latency off; all three off still shows the frame rate.
 opt("Memory on the bar").set(true); WoW.tick()
 eq(textOf("performance"), "|cff40ff40144|r fps  |cff40ff4020|r ms  83.2 MB", "memory in MB")
