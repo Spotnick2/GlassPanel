@@ -33,6 +33,7 @@ move-folders:
   GlassPanel/Plugins/Flight: GlassPanelFlight
   GlassPanel/Plugins/Broker: GlassPanelBroker
   GlassPanel/Plugins/Biome: GlassPanelBiome
+  GlassPanel/Plugins/Performance: GlassPanelPerformance
 
 manual-changelog:
   filename: CHANGELOG.md
