@@ -123,9 +123,10 @@ titles then follow it.
   list (their items' bonuses are decided by the server), so they aren't shown. A biome is matched by
   your zone and subzone on the current map; a place whose name is shared there shows a grey `?`
   instead of a guess.
-- Performance's memory on the bar is the whole interface's, Blizzard's own included, so it reads
-  higher than the tooltip's addon total. The memory of each addon is read only when you hover the
-  block, at most every 5 seconds, since reading it costs a little with many addons. There's no
+- Performance's memory on the bar is the whole interface's Lua memory, Blizzard's own included,
+  read every second. The tooltip's "All addons" adds up the addons alone. The memory of each addon
+  is read only when you hover the block, at most every 5 seconds, since reading it costs a little
+  with many addons. There's no
   click to free memory (Titan's freezes the game for a moment and gains nothing that lasts).
 
 ## Reporting a problem
