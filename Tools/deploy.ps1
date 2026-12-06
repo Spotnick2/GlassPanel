@@ -11,7 +11,19 @@
     packager fetches it into Libs\LibGlass-1.0 (.pkgmeta externals); for a dev
     copy this script hands that job to the LibGlass checkout's own deploy.ps1,
     which checks the checkout, copies only the shipped files and prints its
-    commit. The checkout is $env:LIBGLASS, else ..\LibGlass.
+    commit. LibTaxiTime-1.0 (#127) is deployed the same way.
+
+    Which checkouts (#195): each library at its .pkgmeta pin, what the release
+    ships. The shared Use-LibAt.ps1 -Pin -KeepSet makes clean cached copies at
+    the pins (References\Tools; wow-dev-tools#79, #131) and prints each one's
+    commit; with -PassThru it returns the paths and sets nothing in the session.
+    A variable already set wins ($env:LIBGLASS, $env:LIBTAXITIME), so
+    Use-LibAt.ps1 -Lib LibGlass -PR <n> -Deploy deploys that pull request. If a
+    pin can't be resolved (no network for a pin not cached yet, an external
+    missing from .pkgmeta), nothing is deployed. -SiblingLibs skips the pins, to
+    try local library work: each
+    library is then its variable, else the sibling checkout (..\LibGlass,
+    ..\LibTaxiTime), on whatever branch it is.
 
     The repo keeps "## Version: @project-version@" for the packager; the deployed
     copy gets "dev". The repo copy is never modified.
@@ -27,7 +39,8 @@
 
     Usage:
         pwsh Tools/deploy.ps1
-        pwsh Tools/deploy.ps1 -Probe        # ...and the probes (LayerProbe, RestProbe, AmmoProbe)
+        pwsh Tools/deploy.ps1 -SiblingLibs  # ...with ..\LibGlass and ..\LibTaxiTime as they are
+        pwsh Tools/deploy.ps1 -Probe       # ...and the probes (LayerProbe, RestProbe, AmmoProbe)
         pwsh Tools/deploy.ps1 -ProbeOnly    # just the probes
         pwsh Tools/deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
 #>
@@ -35,7 +48,8 @@
 param(
     [string]$AddOnsPath = "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns",
     [switch]$Probe,
-    [switch]$ProbeOnly
+    [switch]$ProbeOnly,
+    [switch]$SiblingLibs
 )
 
 $ErrorActionPreference = "Stop"
@@ -75,12 +89,38 @@ if ($ProbeOnly) {
     exit 0
 }
 
-$LibGlass = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
+# The libraries at their .pkgmeta pins (#195), before any library path is read.
+# Use-LibAt.ps1 -PassThru returns the paths (a variable already set is kept and
+# returned as it is) and sets nothing, so the caller's session is untouched.
+# Each library must come back from it: one that doesn't (an external missing
+# from .pkgmeta) stops the deploy here, never a silent sibling (Codex on #199).
+# Only -SiblingLibs reads the sibling checkouts.
+if ($SiblingLibs) {
+    $LibGlass = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
+    $LibTaxiTime = if ($env:LIBTAXITIME) { $env:LIBTAXITIME } else { Join-Path (Split-Path -Parent $RepoRoot) "LibTaxiTime" }
+} else {
+    $useLibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
+    Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor Cyan
+    $libs = $null
+    try {
+        $global:LASTEXITCODE = 0
+        $libs = & $useLibAt -Repo $RepoRoot -Pin -KeepSet -PassThru |
+            Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
+        if ($LASTEXITCODE -ne 0) { $libs = $null }
+    } catch {
+        Write-Host $_.Exception.Message -ForegroundColor Red
+    }
+    $missing = @("LIBGLASS", "LIBTAXITIME") | Where-Object { -not ($libs -and $libs[$_]) }
+    if ($missing) {
+        Write-Error "the libraries' pins could not be resolved by $useLibAt (no $($missing -join ', ')); nothing was deployed (-SiblingLibs deploys the sibling checkouts)"
+        exit 1
+    }
+    $LibGlass, $LibTaxiTime = $libs["LIBGLASS"], $libs["LIBTAXITIME"]
+}
 if (-not (Test-Path -LiteralPath (Join-Path $LibGlass "Tools\deploy.ps1"))) {
     Write-Error "LibGlass checkout not found at $LibGlass (clone github.com/Spotnick2/LibGlass there, or set `$env:LIBGLASS)"
     exit 1
 }
-$LibTaxiTime = if ($env:LIBTAXITIME) { $env:LIBTAXITIME } else { Join-Path (Split-Path -Parent $RepoRoot) "LibTaxiTime" }
 if (-not (Test-Path -LiteralPath (Join-Path $LibTaxiTime "Tools\deploy.ps1"))) {
     Write-Error "LibTaxiTime checkout not found at $LibTaxiTime (clone github.com/Spotnick2/LibTaxiTime there, or set `$env:LIBTAXITIME)"
     exit 1
