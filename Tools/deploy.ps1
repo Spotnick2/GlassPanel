@@ -16,10 +16,12 @@
     Which checkouts (#195): each library at its .pkgmeta pin, what the release
     ships. The shared Use-LibAt.ps1 -Pin -KeepSet makes clean cached copies at
     the pins (References\Tools; wow-dev-tools#79, #131) and prints each one's
-    commit. A variable already set wins ($env:LIBGLASS, $env:LIBTAXITIME), so
+    commit; with -PassThru it returns the paths and sets nothing in the session.
+    A variable already set wins ($env:LIBGLASS, $env:LIBTAXITIME), so
     Use-LibAt.ps1 -Lib LibGlass -PR <n> -Deploy deploys that pull request. If a
-    pin can't be resolved (no network for a pin not cached yet), nothing is
-    deployed. -SiblingLibs skips the pins, to try local library work: each
+    pin can't be resolved (no network for a pin not cached yet, an external
+    missing from .pkgmeta), nothing is deployed. -SiblingLibs skips the pins, to
+    try local library work: each
     library is then its variable, else the sibling checkout (..\LibGlass,
     ..\LibTaxiTime), on whatever branch it is.
 
@@ -88,41 +90,33 @@ if ($ProbeOnly) {
 }
 
 # The libraries at their .pkgmeta pins (#195), before any library path is read.
-# Use-LibAt.ps1 sets the variables in this process; they are put back once read,
-# so a deploy run with & leaves the caller's session as it was: one absent before
-# is removed (the Env: provider; .NET's SetEnvironmentVariable($v, $null) leaves
-# an empty entry on PowerShell 7.6, Codex on ParsePartout#102).
-$libVars = @("LIBGLASS", "LIBTAXITIME")
-$before = $null
-function Restore-LibVars {
-    if ($null -eq $before) { return }
-    foreach ($v in $libVars) {
-        if ($null -eq $before[$v]) { Remove-Item -LiteralPath "Env:$v" -ErrorAction SilentlyContinue }
-        else { Set-Item -LiteralPath "Env:$v" -Value $before[$v] }
-    }
-}
-if (-not $SiblingLibs) {
+# Use-LibAt.ps1 -PassThru returns the paths (a variable already set is kept and
+# returned as it is) and sets nothing, so the caller's session is untouched.
+# Each library must come back from it: one that doesn't (an external missing
+# from .pkgmeta) stops the deploy here, never a silent sibling (Codex on #199).
+# Only -SiblingLibs reads the sibling checkouts.
+if ($SiblingLibs) {
+    $LibGlass = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
+    $LibTaxiTime = if ($env:LIBTAXITIME) { $env:LIBTAXITIME } else { Join-Path (Split-Path -Parent $RepoRoot) "LibTaxiTime" }
+} else {
     $useLibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
-    $before = @{}
-    foreach ($v in $libVars) { $before[$v] = [Environment]::GetEnvironmentVariable($v) }
     Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor Cyan
-    $pinned = $false
+    $libs = $null
     try {
-        & $useLibAt -Repo $RepoRoot -Pin -KeepSet
-        $pinned = ($LASTEXITCODE -eq 0)
+        $global:LASTEXITCODE = 0
+        $libs = & $useLibAt -Repo $RepoRoot -Pin -KeepSet -PassThru |
+            Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
+        if ($LASTEXITCODE -ne 0) { $libs = $null }
     } catch {
         Write-Host $_.Exception.Message -ForegroundColor Red
     }
-    if (-not $pinned) {
-        Restore-LibVars
-        Write-Error "the libraries' pins could not be resolved by $useLibAt; nothing was deployed (-SiblingLibs deploys the sibling checkouts)"
+    $missing = @("LIBGLASS", "LIBTAXITIME") | Where-Object { -not ($libs -and $libs[$_]) }
+    if ($missing) {
+        Write-Error "the libraries' pins could not be resolved by $useLibAt (no $($missing -join ', ')); nothing was deployed (-SiblingLibs deploys the sibling checkouts)"
         exit 1
     }
+    $LibGlass, $LibTaxiTime = $libs["LIBGLASS"], $libs["LIBTAXITIME"]
 }
-
-$LibGlass = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
-$LibTaxiTime = if ($env:LIBTAXITIME) { $env:LIBTAXITIME } else { Join-Path (Split-Path -Parent $RepoRoot) "LibTaxiTime" }
-Restore-LibVars
 if (-not (Test-Path -LiteralPath (Join-Path $LibGlass "Tools\deploy.ps1"))) {
     Write-Error "LibGlass checkout not found at $LibGlass (clone github.com/Spotnick2/LibGlass there, or set `$env:LIBGLASS)"
     exit 1
