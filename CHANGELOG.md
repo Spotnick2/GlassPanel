@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: Glass Panel [Performance] shows your frame rate and latency on the bar, as Titan Panel's Performance plugin does (asked for on CurseForge). Green, yellow or red tell you at a glance when something's wrong. The tooltip adds home and world latency, bandwidth, the memory all addons use and the ten addons using the most. In its options you can choose what the bar shows: frame rate, latency, the whole UI's memory, or any mix.
+
 ## v1.2.0
 
 - New: Glass Panel [Biome] shows which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy, Mountainous, Haunted, Cavernous), taken from the game's own area lists. A biome turns green when one of your equipped items has a bonus there, such as the Royal Seal of Eldre'Thalas's Spirit in Cavernous areas, and the tooltip lists your biome gear and whether it's active. Volcanic and Strongholds & Cities aren't shown: the game doesn't list their areas.

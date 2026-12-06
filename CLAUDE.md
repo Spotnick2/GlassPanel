@@ -354,6 +354,16 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
 - **`Plugins\Bags`** (#13): used/total over normal bags (family 0; ids from `Enum.BagIndex`);
   special bags (quiver, soul bag, the reagent slot) are listed apart and not counted. An unreadable
   bag (free count or family) is left out and flagged with a grey `?`. Left-click: `ToggleAllBags`.
+- **`Plugins\Performance`** (#196, a CurseForge request; TitanPerformance is the data reference): frame rate
+  (`GetFramerate`, rounded), world latency (`GetNetStats`' 4th return) and optionally UI memory (`gcinfo`, KB),
+  `interval` 1, Titan's colours (fps under 20 red, under 30 yellow; 300 ms yellow, 600 red). What the bar shows is
+  three plugin options (`GlassPanelPerformanceDB.fps`/`latency`/`memory`, only a non-default stored; all off shows
+  the frame rate). The tooltip adds home latency, bandwidth and the top 10 addons by memory
+  (`UpdateAddOnMemoryUsage` + `GetAddOnMemoryUsage(i)`, `C_AddOns.GetAddOnInfo` for the name), with the total
+  and Glass Panel's own share: that scan walks every addon, so **only the tooltip runs it, at most every 5 s**
+  (the engine redraws an open tooltip every second). No click (Titan's `collectgarbage` freezes the client), no
+  CPU profiling (`scriptProfile` needs a reload and slows every addon). Every read through `API.Plain`, finite
+  and >= 0, else a grey `?`. **Unmeasured**: whether any of these reads is ever secret, and the scan's cost.
 - **`Plugins\Warlock`** (#67): warlocks only: another class **doesn't register the block** (class read at
   load; unreadable then: registered, nil text until it reads WARLOCK, then kept). Soul Shards (6265,
   `C_Item.GetItemCount`; yellow under 5, red at 0) and a mark per stone carried, any rank (healthstones
