@@ -53,6 +53,9 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
   item you're wearing has a bonus there (the Royal Seal of Eldre'Thalas's Spirit in Cavernous
   areas, say), and the tooltip lists your gear for those biomes and whether each piece is active
   here, as far as the area lists tell (Volcanic and Strongholds & Cities gear isn't listed).
+- **Performance**: your frame rate and latency, green, yellow or red (Titan Panel's limits). The
+  tooltip adds home and world latency, bandwidth, the whole interface's memory and the ten addons
+  using the most. Its options choose what the bar shows: frame rate, latency, memory, or any mix.
 - **Durability** and **Ammo** can warn you when they run low: a message in the middle of the
   screen with the raid-warning sound, once when the figure turns yellow and once when it turns
   red, never during a fight. Switch it on in each plugin's options.
@@ -60,6 +63,10 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
   Titan Panel), each a block of its own, with that addon's own tooltip and clicks. They're all off
   until you tick them: Options > AddOns > Glass Panel, "Choose data brokers...". Launchers
   (minimap-button addons) aren't listed.
+
+The Performance block and its tooltip:
+
+![The Performance block showing 73 fps and 31 ms, with its tooltip listing latency, bandwidth, memory and the addons using the most](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/performance.png)
 
 XP+ docked on the bar, and zoomed out onto the screen with the combat timer idle:
 
@@ -116,6 +123,10 @@ titles then follow it.
   list (their items' bonuses are decided by the server), so they aren't shown. A biome is matched by
   your zone and subzone on the current map; a place whose name is shared there shows a grey `?`
   instead of a guess.
+- Performance's memory on the bar is the whole interface's, Blizzard's own included, so it reads
+  higher than the tooltip's addon total. The memory of each addon is read only when you hover the
+  block, at most every 5 seconds, since reading it costs a little with many addons. There's no
+  click to free memory (Titan's freezes the game for a moment and gains nothing that lasts).
 
 ## Reporting a problem
 
@@ -128,7 +139,8 @@ you expected and what happened instead. Lua errors are hidden by default on this
 
 Glass Panel includes the readouts of these Titan Panel plugins, so you can drop them:
 [Titan Panel [GearScore]](https://www.curseforge.com/wow/addons/titan-panel-gearscore) (the GearScore plugin) and
-[Titan Panel [XP]](https://www.curseforge.com/wow/addons/titan-panel-xp) (the XP+ plugin).
+[Titan Panel [XP]](https://www.curseforge.com/wow/addons/titan-panel-xp) (the XP+ plugin), and
+Titan Panel's own Performance readout (the Performance plugin).
 Most other addons put their readout on Titan Panel through LibDataBroker: the Broker plugin shows
 those too.
 
