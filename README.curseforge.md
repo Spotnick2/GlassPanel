@@ -16,6 +16,8 @@ Only keep a few readouts, centred at the top? The glass can now sit **only behin
 leave the rest of the top of your screen clear. Each group gets its own piece, shaped like the bar or
 like a **pill with round ends**, and it follows your blocks as you move them around.
 
+![Glass only behind the blocks: Alts, Bags, Durability and professions, and the screen clear after them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
+
 ## Watch the next level come closer
 
 ![XP+ resting in the middle of the bar](https://media.forgecdn.net/attachments/2084/318/xp-docked-png.png)
