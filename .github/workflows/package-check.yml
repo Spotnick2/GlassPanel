@@ -117,7 +117,7 @@ jobs:
       # ships (its XML, every file the XML loads, LICENSE, Media/*.tga) and
       # under Libs/LibTaxiTime-1.0 the same (no media); each
       # plugin is its own top-level folder named after its TOC (move-folders),
-      # with its TOC and Lua files (a bundled library's included) - NOTHING
+      # with its TOC, Lua files (a bundled library's included) and Media/*.tga - NOTHING
       # else but [Broker]'s CallbackHandler licence.
       - name: The package is exactly the core, its library and the plugins
         run: |
@@ -136,6 +136,9 @@ jobs:
               name=$(basename "$toc" .toc)
               echo "$name/$name.toc"
               tocfiles "$toc" "$name"
+              # A plugin's own textures (#203).
+              dir=$(dirname "$toc")
+              if [ -d "$dir/Media" ]; then (cd "$dir" && ls Media/*.tga) | sed "s|^|$name/|"; fi
             done
             # [Broker]'s bundled CallbackHandler ships its licence (#179).
             echo GlassPanelBroker/Libs/CallbackHandler-1.0/LICENSE.txt

@@ -22,6 +22,14 @@ SOFTWARE.
 
 --------------------------------------------------------------------------
 
+ARTWORK
+
+Plugins/Biome/Media/*.tga and Plugins/Durability/Media/Durability.tga (shipped
+in the GlassPanelBiome and GlassPanelDurability addons) are original artwork
+supplied by the addon owner.
+
+--------------------------------------------------------------------------
+
 THIRD-PARTY COMPONENTS
 
 The MIT terms above cover Glass Panel's own code. They do NOT relicense the
