@@ -175,6 +175,11 @@ local function resetSession()
     GlassPanel.Refresh("gold")
 end
 
+-- No AltStable: nothing to show, and nothing wrong. It's an optional dependency
+-- because this plugin ships with Glass Panel: a required one is an error at
+-- login for every player without AltStable (#204).
+if AS == nil then return end
+
 if not (type(AS) == "table" and AS.PUBLIC_API_VERSION == 1) then
     local why = "AltStable's public API version 1 not found (got "
         .. tostring(type(AS) == "table" and AS.PUBLIC_API_VERSION or nil) .. ")"

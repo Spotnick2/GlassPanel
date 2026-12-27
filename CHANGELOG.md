@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: an error at login ("AddOn [AltStable] failure to load: missing") when AltStable isn't installed. Glass Panel [AltStable] now simply shows nothing until you install AltStable.
+
 ## v1.3.0
 
 - New: Glass Panel [Performance] shows your frame rate and latency on the bar, as Titan Panel's Performance plugin does (asked for on CurseForge). Green, yellow or red tell you at a glance when something's wrong. The tooltip adds home and world latency, bandwidth, the memory all addons use and the ten addons using the most. In its options you can choose what the bar shows: frame rate, latency, the whole UI's memory, or any mix.
