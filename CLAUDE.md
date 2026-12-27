@@ -291,8 +291,9 @@ core's `ADDON_LOADED`.
   block, hidden and offering nothing while it stays unreadable). Picks per character
   (`GlassPanelReagentsDB`), never chosen: up to 3 carried, worked out again until the session's first
   `BAG_UPDATE_DELAYED` (bags fill after `PLAYER_ENTERING_WORLD`), then saved once found.
-- **`Plugins\AltStable`** (#46): a **bridge** to the sibling addon AltStable (`## Dependencies:
-  GlassPanel, AltStable`, so it loads only with it): total gold of the characters AltStable knows,
+- **`Plugins\AltStable`** (#46): a **bridge** to the sibling addon AltStable (`## OptionalDeps:
+  AltStable`, never a required one: it ships to everyone, and a missing required addon is an error at
+  login, #204; without AltStable, no block and no message): total gold of the characters AltStable knows,
   a tooltip by realm (class colour, level, gold, the logged-in one marked, hidden ones left out and
   counted), left-click `AltStable.ToggleSheet()`. Reads **only AltStable's public API**
   (`..\AltStable\docs\PUBLIC-API.md`, `PUBLIC_API_VERSION` 1), never `AltStableDB`; any other
@@ -693,9 +694,9 @@ runs against the `..\WowTestKit` working copy instead of the pin.
 - Secrets are `newproxy` userdata that throw on use. `WoW.moneySecret = true` makes `GetMoney`
   secret. No Lua 5.1 value can make a truth test or `==` throw, so those misuses are caught only
   in game and in review.
-- `loadAddon()` loads the core, then every plugin (after the core's `ADDON_LOADED`), **like the
-  client only when its `## Dependencies` are installed**: the core, and `WoW.installed` for the
-  others (AltStable's stub always). A test file
+- `loadAddon()` loads the core, then every plugin (after the core's `ADDON_LOADED`); every
+  plugin requires the core only (`test_toc`), and AltStable's stub is always there unless a test sets
+  `AltStable = nil`. A test file
   that asserts on lanes sets `PLUGINS = { ... }` to pin which plugins load, so a new plugin
   doesn't reshuffle them; `opts.plugins = false` loads the core alone.
 - `loadAddon()` starts a fresh session (new namespace, new frames) and keeps client data the

@@ -389,10 +389,6 @@ table.insert(WoW.onReset, function()
     WoW.warnings = {}       -- RaidWarningFrame:AddMessage calls: { text, r, g, b }
     WoW.sounds = {}         -- PlaySound ids
     WoW.noRaidWarning = false
-    -- Other addons installed and enabled. Like the client, loadAddon skips a
-    -- plugin whose ## Dependencies names one that isn't (a bridge plugin
-    -- without its addon). AltStable's stub is always there.
-    WoW.installed = { AltStable = true }
     WoW.money = 12345
     WoW.moneySecret = false
     WoW.gameTime = { 18, 3 }

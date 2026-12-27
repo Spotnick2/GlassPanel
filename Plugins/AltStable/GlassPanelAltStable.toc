@@ -5,7 +5,8 @@
 ## Version: @project-version@
 ## Group: GlassPanel
 ## IconTexture: Interface\Icons\INV_Misc_Gem_Variety_01
-## Dependencies: GlassPanel, AltStable
+## Dependencies: GlassPanel
+## OptionalDeps: AltStable
 ## SavedVariables: GlassPanelAltStableDB
 
 AltStable.lua
