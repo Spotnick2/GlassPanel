@@ -123,7 +123,11 @@ core's `ADDON_LOADED`.
   preset's `classShade` through `Glass.SetSurfaceTint` (**LibGlass r3+**, embedded r7). Painted last
   in `Bar.Build`, under pcall (`API.Fail("bar:glass")`); a class colour not readable yet sets
   `Bar.glassPending`, is said once by the setter, and is retried at `PLAYER_ENTERING_WORLD`), mouse-less so
-  empty space clicks through), one plain
+  empty space clicks through; **the glass is a pool of pieces** (#206), each a child frame at the bar's
+  level: `background` `bar` (default) shows one across the bar (`Bar.glass`, the first), `blocks` one per
+  `Layout.Spans` (a lane plus `EDGE` each way, spans under `GAP` apart joined), re-placed by every
+  `Bar.Layout`; the bar's own frame keeps its width, so dragging, Room and Edge don't change; not
+  suspended while following Glass UI), one plain
   `Button` per block (icon, a gold **caption** `b.caption` "Label: " (#23; `Bar.ShowsCaption`: never
   on graphical blocks, then `labelsFor[id]`, then `labels`, then the spec's `showLabel`), the
   value `b.label`, `HIGHLIGHT` hover), placing them from
@@ -414,11 +418,11 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   **Alert** (#130, option, `GlassPanelDurabilityDB.alert`, off by default): `API.LevelAlert` at 25%
   and broken, only with no unreadable item.
 - **`Settings.lua`**: `GlassPanelDB`'s defaults (`EnsureDefaults`) and **the one place a setting
-  is changed and applied** (`SetFont`, `SetShown`, `SetRoom`, `SetGlass`, `SetGlassTint`, `SetLabels`, `SetLabelFor`,
+  is changed and applied** (`SetFont`, `SetShown`, `SetRoom`, `SetGlass`, `SetGlassTint`, `SetBackground`, `SetLabels`, `SetLabelFor`,
   `SetIconFor`, `SetHidden`, `ResetLayout`, and `ApplyAll` for a whole imported setup, with one
   layout pass). `/gpanel`, the options panel and an import all call these, so they can't drift
   apart. Each calls `Settings.listener` after a change: an open options panel re-reads its controls.
-- **`Share.lua`** (#34): the setup (`font`, `shown`, `room`, `glass`, `glassTint`, `windowGlass`, `labels`, `hidden`, `labelsFor`,
+- **`Share.lua`** (#34): the setup (`font`, `shown`, `room`, `glass`, `glassTint`, `windowGlass`, `background`, `labels`, `hidden`, `labelsFor`,
   `iconsFor`, and the **effective** layout from `Layout.Lanes`) as `GP1:` + base64 of our own
   serialisation (sorted keys: same setup, same string). The input is **never run as code**: hard
   limits (16k chars, depth 6, 2000 values, 128-char strings), then `Share.Clean` checks every key
@@ -456,19 +460,19 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
 - **`Options.lua`** (#24): Options > AddOns > Glass Panel, a canvas panel on Retail's Settings
   framework (as GlassUnitFrames #39), registered at `PLAYER_LOGIN`. **Our `Settings` local shadows
   Blizzard's global `Settings`**: the framework is read with `rawget(_G, "Settings")`. Bar (shown,
-  captions, font, width, glass, tint), Layout (reset), Share setup (Export / Import), plugin options
+  captions, font, width, background, glass, tint), Layout (reset), Share setup (Export / Import), plugin options
   (checkbox, button, or slider: hand-built after GUF's, `min`/`max`/`step`/`fmt`, validated in
   `RegisterBlock`; a refresh never writes back), and a row per loaded plugin
   (Shown, Caption, Icon; Caption greyed for graphical blocks, Icon for blocks without one), all in
   name order (a plugin registered later gets its row on the next open, where its name sorts).
   Every open, and every setting change while it's open, re-reads the state.
 - **`GlassPanel.lua`**: `GlassPanelDB` (`font`, `shown`, `hidden[id]`, `layout`, `room`, `glass`
-  (`clear`|`smoked`), `glassTint` (`neutral`|`class`), `windowGlass` (`reflective`|`smoked`, #93), `labels`,
+  (`clear`|`smoked`), `glassTint` (`neutral`|`class`), `windowGlass` (`reflective`|`smoked`, #93), `background` (`bar`|`blocks`, #206), `labels`,
   `labelsFor[id]`, `iconsFor[id]` (only `false` is stored), `keep[id]` and `replaced["new>old"]` (#50: the player showed a
   replaced block again; the one-time "replaces" line was said), none of them part of a shared setup). The bar is built at
   `ADDON_LOADED`, and every block repaints at `PLAYER_ENTERING_WORLD`. `/gpanel` handles
   `list | move <id> <lane> [n] | layout reset | labels | label <id> | icon <id> | show <id> |
-  hide <id> | toggle | font | glass | tint | window | room | options | export | import | covered | failures`.
+  hide <id> | toggle | font | glass | tint | background | window | room | options | export | import | covered | failures`.
 - **`Plugins\<Name>\`**: deploy puts each at the AddOns top level under its TOC name, and
   `.pkgmeta` `move-folders` does the same when packaging (the AltStable pattern).
 

@@ -54,6 +54,7 @@ slash("room full")
 slash("glass smoked")
 slash("tint class")
 slash("window smoked")
+slash("background blocks")
 slash("move gold 40")
 local before = S().Current()
 local exported = S().Encode(before)
@@ -83,6 +84,9 @@ eq(GlassPanelDB.room, "full", "room applied")
 eq(GlassPanelDB.glass, "smoked", "glass applied")
 eq(GlassPanelDB.glassTint, "class", "glass tint applied")
 eq(GlassPanelDB.windowGlass, "smoked", "window glass applied")
+eq(GlassPanelDB.background, "blocks", "background applied")
+check(GlassPanel.Bar._test.pieces()[1].left ~= nil, "and drawn at once")
+check(S().Describe(before):find("glass behind the blocks only", 1, true), "described")
 eq(GlassPanel.Bar.glass.tint._color[4], 0.62, "smoked glass painted at once (its alpha)")
 check(block("gold").widget.left > 300, "moved block placed where it was")
 
@@ -100,6 +104,7 @@ eq(s2 and s2.shown, true, "missing shown: default")
 eq(s2 and s2.glass, "clear", "missing glass: default (clear)")
 eq(s2 and s2.glassTint, "neutral", "missing glass tint: default (neutral)")
 eq(s2 and s2.windowGlass, "reflective", "missing window glass: default (reflective)")
+eq(s2 and s2.background, "bar", "missing background: default (an older version's string)")
 check(s2 and next(s2.hidden) == nil and #s2.layout == 0, "missing lists: empty")
 
 -- Anything wrong changes nothing and says why.
@@ -138,6 +143,8 @@ rejected(pack({ glassTint = "red" }), "unknown glass tint", "glass tint")
 rejected(pack({ glassTint = 1 }), "glass tint not a string", "glass tint")
 rejected(pack({ windowGlass = "red" }), "unknown window glass", "window glass")
 rejected(pack({ windowGlass = 1 }), "window glass not a string", "window glass")
+rejected(pack({ background = "red" }), "unknown background", "background")
+rejected(pack({ background = 1 }), "background not a string", "background")
 rejected(pack({ labels = "on" }), "labels not a boolean", "labels")
 rejected(pack({ hidden = { gold = "yes" } }), "hidden value not true", "hidden")
 rejected(pack({ hidden = { "gold" } }), "hidden as a list", "hidden")
@@ -310,7 +317,7 @@ do
         if kind == 4 then return s:sub(1, i) end
         return s:sub(1, i) .. s:sub(i, i + 7) .. s:sub(i + 1)
     end
-    local KEYS = { "font", "room", "glass", "glassTint", "windowGlass", "shown", "labels", "hidden", "labelsFor",
+    local KEYS = { "font", "room", "glass", "glassTint", "windowGlass", "background", "shown", "labels", "hidden", "labelsFor",
                    "iconsFor", "layout", "x", "ids", 1, 2, 3, "" }
     local STRINGS = { "arial", "friz", "gold", "", "|T", "auto", "clear", "class", "reflective", "x" }
     local function randomValue(depth)
@@ -326,7 +333,7 @@ do
         local Bar, Settings = GlassPanel.Bar, GlassPanel.Settings
         if not GlassPanel.Glass.FONTS[setup.font] or (setup.room ~= "auto" and setup.room ~= "full")
             or not Bar.GLASS[setup.glass] or not Bar.GLASS_TINTS[setup.glassTint]
-            or not Settings.WINDOW_GLASS[setup.windowGlass]
+            or not Settings.WINDOW_GLASS[setup.windowGlass] or not Bar.BACKGROUNDS[setup.background]
             or type(setup.shown) ~= "boolean" or type(setup.labels) ~= "boolean" then return false end
         for id, v in pairs(setup.hidden) do if type(id) ~= "string" or id == "" or v ~= true then return false end end
         for id, v in pairs(setup.labelsFor) do if type(id) ~= "string" or id == "" or type(v) ~= "boolean" then return false end end

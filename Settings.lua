@@ -8,7 +8,8 @@ local Settings = {}
 GlassPanel.Settings = Settings
 
 Settings.DEFAULTS = { font = "arial", shown = true, room = "auto", labels = true,
-                      glass = "clear", glassTint = "neutral", windowGlass = "reflective" }
+                      glass = "clear", glassTint = "neutral", windowGlass = "reflective",
+                      background = "bar" }
 
 -- The dialogs' material (#93), AltStable's skin names: "reflective" (the
 -- lit shell of LIBGLASS-WINDOW-STYLING.md) or "smoked" (the opaque backing of
@@ -47,6 +48,7 @@ function Settings.EnsureDefaults()
     if d.room ~= "auto" and d.room ~= "full" then d.room = Settings.DEFAULTS.room end
     if not Bar.GLASS[d.glass] then d.glass = Settings.DEFAULTS.glass end
     if not Bar.GLASS_TINTS[d.glassTint] then d.glassTint = Settings.DEFAULTS.glassTint end
+    if not Bar.BACKGROUNDS[d.background] then d.background = Settings.DEFAULTS.background end
     if not Settings.WINDOW_GLASS[d.windowGlass] then d.windowGlass = Settings.DEFAULTS.windowGlass end
     return d
 end
@@ -97,6 +99,16 @@ function Settings.SetRoom(mode)
     if mode ~= "auto" and mode ~= "full" then return false end
     db().room = mode
     GlassPanel.Room.Update()
+    changed()
+    return true
+end
+
+-- What the glass covers (#206): "bar" or "blocks"; false otherwise. Not the
+-- glass's look, so it stays ours while following Glass UI.
+function Settings.SetBackground(mode)
+    if type(mode) ~= "string" or not Bar.BACKGROUNDS[mode] then return false end
+    db().background = mode
+    Bar.Layout()
     changed()
     return true
 end
@@ -168,6 +180,7 @@ end
 function Settings.ApplyAll(setup)
     local d = db()
     d.font, d.shown, d.room, d.labels = setup.font, setup.shown, setup.room, setup.labels
+    d.background = setup.background
     -- Following Glass UI suspends the body, its tint and the windows' look: an import keeps ours (#96).
     if not GlassPanel.Suite.Following() then d.glass, d.glassTint, d.windowGlass = setup.glass, setup.glassTint, setup.windowGlass end
     d.hidden, d.labelsFor, d.iconsFor = copyMap(setup.hidden), copyMap(setup.labelsFor), copyMap(setup.iconsFor)
