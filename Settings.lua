@@ -103,7 +103,7 @@ function Settings.SetRoom(mode)
     return true
 end
 
--- What the glass covers (#206): "bar" or "blocks"; false otherwise. Not the
+-- What the glass covers (#206): "bar", "blocks" or "pills"; false otherwise. Not the
 -- glass's look, so it stays ours while following Glass UI.
 function Settings.SetBackground(mode)
     if type(mode) ~= "string" or not Bar.BACKGROUNDS[mode] then return false end

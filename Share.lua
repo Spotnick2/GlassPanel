@@ -337,7 +337,7 @@ function Share.Describe(setup)
     for _ in pairs(setup.hidden) do hidden = hidden + 1 end
     return string.format("%d block(s) in %d lane(s), %d hidden; font %s, room %s, %s glass, %s tint%s%s", blocks,
         #setup.layout, hidden, setup.font, setup.room, setup.glass, setup.glassTint,
-        setup.background == "blocks" and ", glass behind the blocks only" or "", setup.shown and "" or ", bar hidden")
+        setup.background == "bar" and "" or ", glass behind the blocks only" .. (setup.background == "pills" and " (pills)" or ""), setup.shown and "" or ", bar hidden")
 end
 
 -- What an import will do, for the preview and the chat line: Describe, plus
