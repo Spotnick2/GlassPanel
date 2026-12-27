@@ -16,7 +16,7 @@ Only keep a few readouts, centred at the top? The glass can sit **only behind yo
 leave the rest of the top of your screen clear. Each group gets its own piece, and
 it follows your blocks as you move them around.
 
-![Glass only behind the blocks: one group in the centre, another on the right, and the screen clear between them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
+![Glass only behind the blocks: one group in the centre, another on the right, and the screen clear between them](https://media.forgecdn.net/attachments/2508/405/background-blocks-png.png)
 
 ## Watch the next level come closer
 
@@ -41,7 +41,7 @@ when it isn't. Hover **Performance** for your home and world latency, your bandw
 addons use the most memory. Choose what the bar shows in its options: frame rate, latency, memory,
 or any mix.
 
-![The Performance block and its tooltip: frame rate, latency, bandwidth, memory and the addons using the most](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/performance.png)
+![The Performance block and its tooltip: frame rate, latency, bandwidth, memory and the addons using the most](https://media.forgecdn.net/attachments/2508/401/performance-png.png)
 
 ## Is your biome gear working here?
 
@@ -50,7 +50,7 @@ only counts in the snow. **Biome** tells you which biomes you're standing in, an
 when a supported piece of gear should be getting its bonus**. New: every biome has its own golden
 icon, so a glance is enough.
 
-![The Biome block at the Crossroads: Desert, Wasteland and Mountain, each with its icon](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/biome-icons.png)
+![The Biome block at the Crossroads: Desert, Wasteland and Mountain, each with its icon](https://media.forgecdn.net/attachments/2508/411/biome-icons-png.png)
 
 ## Coming from Titan Panel?
 
