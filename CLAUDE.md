@@ -363,7 +363,7 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   name). While the block is hovered out of combat, a `SecureActionButtonTemplate` **cover** on `UIParent` lies over
   it by coordinates (Professions' rule: never parented or anchored to the bar), its macro `/click`ing
   `MainMenuBarBackpackButton` (combined bag) or every bag button with the backpack last (separate bags, the others `[nomod]`); an item
-  on the cursor stops the click in `PreClick` (Blizzard's buttons would bag it). It forwards the hover and the drag to the block's own scripts, follows it on `OnUpdate`,
+  on the cursor stops the click in `PreClick` (Blizzard's buttons would bag it), or in combat goes back to its slot first (`ClearCursor`). It forwards the hover and the drag to the block's own scripts, follows it on `OnUpdate`,
   and is laid down at `PLAYER_REGEN_DISABLED` (before the lockdown) for the whole fight, where it can't move (a bar
   that shifts leaves it a little off) and no drag starts from it; with none (a /reload in combat) the click prints a line. Unmeasured: separate bags in game.
 - **`Plugins\Performance`** (#196, a CurseForge request; TitanPerformance is the data reference): frame rate

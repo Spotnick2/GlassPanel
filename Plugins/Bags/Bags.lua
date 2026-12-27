@@ -155,9 +155,14 @@ local function buildCover()
     c:SetAttribute("useOnKeyDown", false)   -- act on the release, whatever "cast on key down" says
     -- Two clicks must not reach Blizzard's buttons: the release that ends a
     -- drag, and one with an item on the cursor (they'd put it in the bag).
+    -- In combat the click can't be turned off: the item goes back to its slot
+    -- first instead (ClearCursor), and the bags open.
     c:SetScript("PreClick", function()
-        if InCombatLockdown() then return end
         local held = P(CursorHasItem())
+        if InCombatLockdown() then
+            if held then ClearCursor() end
+            return
+        end
         c:SetAttribute("*type1", not (c.dragged or held) and "macro" or nil)
         if held and not c.dragged then
             API.Print("Bags: put down the item you're holding first.")

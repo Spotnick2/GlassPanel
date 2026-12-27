@@ -136,6 +136,15 @@ do
     n = #WoW.secureActions
     WoW.click(c, "LeftButton", false)
     eq(#WoW.secureActions, n + 1, "the click works in combat")
+    -- An item held in combat goes back to its slot before the click.
+    WoW.cursorItem = true
+    local heldAtClick
+    local act = c._scripts.OnClick
+    c._scripts.OnClick = function(...) heldAtClick = CursorHasItem(); return act(...) end
+    WoW.click(c, "LeftButton", false)
+    c._scripts.OnClick = act
+    eq(heldAtClick, false, "held in combat: the cursor is empty when Blizzard's button is clicked")
+    WoW.cursorItem = nil
     WoW.enter(c)
     eq(GameTooltip:GetOwner(), b, "so does the tooltip")
     WoW.leave(c)
