@@ -138,11 +138,15 @@ local function ensure()
 end
 
 local UNSURE = "|cff888888?|r"
+-- The owner's silver anvil (#203, Parse Partout's), drawn whole: the margin is
+-- in the artwork.
+local ANVIL = "Interface\\AddOns\\GlassPanelDurability\\Media\\Durability"
+local WHOLE = { 0, 1, 0, 1 }
 
 GlassPanel.RegisterBlock({
     id = "durability",
     label = "Durability",
-    icon = "Interface\\Icons\\Trade_BlackSmithing",
+    icon = function() return ANVIL, WHOLE end,   -- a function for the coords: a plain path gets the stock trim
     side = "right",
     order = 110,   -- right lane, left of the clock
     events = { "PLAYER_ENTERING_WORLD", "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED",

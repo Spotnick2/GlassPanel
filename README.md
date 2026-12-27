@@ -50,7 +50,7 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
   ruleset: an older one groups by realm, which the game no longer gives. Without AltStable, this
   block simply isn't there).
 - **Biome**: which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy,
-  Mountainous, Haunted, Cavernous), from the game's own area lists. A biome turns green when an
+  Mountainous, Haunted, Cavernous), each with its icon, from the game's own area lists. A biome turns green when an
   item you're wearing has a bonus there (the Royal Seal of Eldre'Thalas's Spirit in Cavernous
   areas, say), and the tooltip lists your gear for those biomes and whether each piece is active
   here, as far as the area lists tell (Volcanic and Strongholds & Cities gear isn't listed).

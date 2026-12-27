@@ -25,6 +25,11 @@ local P = API.Plain
 local DATA = GlassPanel.BiomeData
 
 local GREY, GREEN = "|cff888888", "|cff40ff40"
+-- The owner's icons (#203, Parse Partout's): a gold one per biome key, and the
+-- compass as the block's own. Drawn whole: the margin is in the artwork.
+local MEDIA = "Interface\\AddOns\\GlassPanelBiome\\Media\\Biome_"
+local COMPASS, WHOLE = MEDIA .. "COMPASS", { 0, 1, 0, 1 }
+local function iconText(key) return "|T" .. MEDIA .. key .. ":16:16|t " end
 local SLOTS = 19   -- INVSLOT_FIRST_EQUIPPED .. INVSLOT_LAST_EQUIPPED (1-19)
 
 -- "name@map" (or "name" for an area with no map in the data) ->
@@ -112,7 +117,7 @@ end
 local block = GlassPanel.RegisterBlock({
     id = "biome",
     label = "Biome",
-    icon = "Interface\\Icons\\INV_Misc_Map_01",
+    icon = function() return COMPASS, WHOLE end,   -- a function for the coords: a plain path gets the stock trim
     side = "left",
     order = 50,
     events = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA",
@@ -126,9 +131,9 @@ local block = GlassPanel.RegisterBlock({
         for _, b in ipairs(DATA.biomes) do
             if found[b.key] then
                 if found[b.key] ~= true then
-                    parts[#parts + 1] = b.short .. GREY .. "?|r"   -- a shared name: maybe
+                    parts[#parts + 1] = iconText(b.key) .. b.short .. GREY .. "?|r"   -- a shared name: maybe
                 else
-                    parts[#parts + 1] = active[b.key] and (GREEN .. b.short .. "|r") or b.short
+                    parts[#parts + 1] = iconText(b.key) .. (active[b.key] and (GREEN .. b.short .. "|r") or b.short)
                 end
             end
         end
@@ -148,9 +153,9 @@ local block = GlassPanel.RegisterBlock({
                 if found[b.key] then
                     if not any then tt:AddLine(" ") end
                     if found[b.key] == true then
-                        tt:AddLine(b.name, 1, 1, 1)
+                        tt:AddLine(iconText(b.key) .. b.name, 1, 1, 1)
                     else
-                        tt:AddLine(b.name .. " (maybe: another place here has this name)", 0.7, 0.7, 0.7, true)
+                        tt:AddLine(iconText(b.key) .. b.name .. " (maybe: another place here has this name)", 0.7, 0.7, 0.7, true)
                     end
                     any = true
                 end

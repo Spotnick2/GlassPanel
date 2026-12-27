@@ -337,7 +337,7 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   (additive): `icon` as a function (`Bar.lua`'s `iconAnswer`: plain file ID or path, coords four finite
   numbers, else recorded `<id>:icon`), `onEnter`/`onLeave` (`hoverTaken`: no tooltip, none redrawn, not hidden on leave),
   `RegisterOptions`, the Picker's `ordered`.
-- **`Plugins\Biome`** (#186): the biomes you're in and whether equipped biome gear applies. No biome API:
+- **`Plugins\Biome`** (#186): the biomes you're in and whether equipped biome gear applies. Icons (#203, the owner's, copied from Parse Partout's `Media\`): the compass is the block's own, each biome's `Media\Biome_<KEY>.tga` goes before its name (bar and tooltip); a plugin's `Media\*.tga` is mirrored by deploy and allowed by CI's zip check. No biome API:
   a biome is the **AreaGroup** its items' equip spells require (`SpellCastingRequirements.RequiredAreasID`;
   71139: Forest 9161, Desert 9097, Swamp 9162, Wasteland 9163, Snowy 9164, Mountainous 9165, Haunted 9202,
   Cavernous 9324). `Data.lua` is **generated** by `Tools\biome_data.py` from the newest tables in

@@ -153,6 +153,16 @@ do
     eq(GlassPanelDurabilityDB.alert, nil, "off is stored as nothing")
 end
 
+-- The anvil (#203), drawn whole, and a file the plugin ships.
+do
+    local w = block("durability").widget
+    eq(w.iconTex, "Interface\\AddOns\\GlassPanelDurability\\Media\\Durability", "the anvil")
+    eq(table.concat(w.iconCoords, ","), "0,1,0,1", "whole, not trimmed")
+    local f = io.open("Plugins/Durability/Media/Durability.tga", "rb")
+    check(f, "its texture ships")
+    if f then f:close() end
+end
+
 -- Nothing with durability equipped: the block hides.
 WoW.gear = {}
 WoW.fire("PLAYER_EQUIPMENT_CHANGED", 5, false); WoW.tick()

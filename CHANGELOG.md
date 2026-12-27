@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Biome and Durability have their own icons: a gold one for each biome (a pine for Forest, a cactus for Desert, a snowflake for Snowy...), shown before its name on the bar and in the tooltip, a compass for the Biome block itself, and a silver anvil for Durability.
+
 ## v1.4.0
 
 - New: an option, off by default (asked for on CurseForge): the glass can cover only what's behind your blocks instead of the whole bar. Each group of blocks gets its own piece, which follows it as you move, hide or add blocks. Choose "Behind the blocks only" under Background in Options > AddOns > Glass Panel, or type `/gpanel background blocks`.

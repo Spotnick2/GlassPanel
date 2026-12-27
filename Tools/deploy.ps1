@@ -148,6 +148,18 @@ function Deploy-Toc([string]$src, [string]$tocName, [string]$dest, [switch]$OwnL
         Copy-Item -LiteralPath (Join-Path $src $f) -Destination $target -Force
         Write-Host "  $f"
     }
+    # A plugin's own textures (#203): its Media\ folder, mirrored. The core has
+    # none (LibGlass's ship in Libs\).
+    $media = Join-Path $src "Media"
+    if ($OwnLibs -and (Test-Path -LiteralPath $media)) {
+        $mediaTo = Join-Path $dest "Media"
+        New-Item -ItemType Directory -Force -Path $mediaTo | Out-Null
+        $art = Get-ChildItem -LiteralPath $media -File -Filter "*.tga"
+        $art | Copy-Item -Destination $mediaTo -Force
+        Get-ChildItem -LiteralPath $mediaTo -File -Filter "*.tga" | Where-Object { $art.Name -notcontains $_.Name } |
+            Remove-Item -Force
+        Write-Host "  Media\ ($($art.Count) textures)"
+    }
     # A Lua file removed from the TOC must not linger where the client finds it.
     $keep = $listed | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $dest $_)).ToLower() }
     $libs = (Join-Path $dest "Libs\").ToLower()
