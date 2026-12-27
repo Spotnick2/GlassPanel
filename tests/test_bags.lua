@@ -78,16 +78,33 @@ do
     check(not c:IsShown() and not GameTooltip:IsShown(), "leaving takes both away")
 
     -- Separate bags: the others first, the backpack last (it closes them all).
+    -- [nomod]: with any modifier held, one or several, only the backpack.
     WoW.cvars.combinedBags = false
     WoW.enter(b)
+    local all = "/click [nomod] CharacterReagentBag0Slot\n/click [nomod] CharacterBag3Slot\n"
+        .. "/click [nomod] CharacterBag2Slot\n/click [nomod] CharacterBag1Slot\n"
+        .. "/click [nomod] CharacterBag0Slot\n/click MainMenuBarBackpackButton"
     WoW.click(c, "LeftButton", false)
-    eq(WoW.secureActions[#WoW.secureActions].macrotext, "/click CharacterReagentBag0Slot\n/click CharacterBag3Slot\n"
-        .. "/click CharacterBag2Slot\n/click CharacterBag1Slot\n/click CharacterBag0Slot\n/click MainMenuBarBackpackButton",
-        "separate bags: every button")
+    eq(WoW.secureActions[#WoW.secureActions].macrotext, all, "separate bags: every button")
+    n = #WoW.secureActions
     WoW.shift = true
+    rawset(_G, "IsControlKeyDown", function() return true end)
     WoW.click(c, "LeftButton", false)
-    eq(WoW.secureActions[#WoW.secureActions].macrotext, "/click MainMenuBarBackpackButton", "shift: only the backpack")
+    eq(#WoW.secureActions, n + 1, "ctrl-shift: still a click")
+    eq(WoW.secureActions[#WoW.secureActions].macrotext, all, "the same macro, [nomod] picks")
+    rawset(_G, "IsControlKeyDown", nil)
     WoW.shift = false
+
+    -- An item on the cursor: Blizzard's buttons would put it in a bag.
+    WoW.cursorItem = true
+    local lines
+    n, lines = #WoW.secureActions, #WoW.chat
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n, "holding an item: nothing is clicked")
+    eq(#WoW.chat, lines + 1, "and it says why")
+    WoW.cursorItem = nil
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n + 1, "put down: clicks again, same hover")
 
     -- A drag still moves the block, and its release opens nothing.
     local starts, stops = 0, 0

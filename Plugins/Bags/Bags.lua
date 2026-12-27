@@ -94,8 +94,8 @@ local fighting   -- set at PLAYER_REGEN_DISABLED, just before the lockdown
 -- Blizzard's backpack button toggles everything with the combined bag. With
 -- separate bags each button toggles its own, and the backpack's closes them all
 -- when it's open: clicked last, one macro opens every bag or closes every bag.
--- With a modifier held only the backpack is clicked: the open-all-bags modifier
--- makes each button toggle all the bags.
+-- With any modifier held only the backpack is clicked ([nomod] on the others):
+-- the open-all-bags modifier makes each button toggle all the bags.
 local BACKPACK = "MainMenuBarBackpackButton"
 local OTHERS = { "CharacterReagentBag0Slot", "CharacterBag3Slot", "CharacterBag2Slot",
                  "CharacterBag1Slot", "CharacterBag0Slot" }
@@ -104,7 +104,7 @@ local function macro()
     local lines = {}
     if not C_CVar.GetCVarBool("combinedBags") then
         for _, name in ipairs(OTHERS) do
-            if rawget(_G, name) then lines[#lines + 1] = "/click " .. name end
+            if rawget(_G, name) then lines[#lines + 1] = "/click [nomod] " .. name end
         end
     end
     lines[#lines + 1] = "/click " .. BACKPACK
@@ -150,9 +150,16 @@ local function buildCover()
     c:Hide()
     c:RegisterForClicks("LeftButtonUp")
     c:SetAttribute("useOnKeyDown", false)   -- act on the release, whatever "cast on key down" says
-    for _, modifier in ipairs({ "shift-", "ctrl-", "alt-" }) do
-        c:SetAttribute(modifier .. "macrotext1", "/click " .. BACKPACK)
-    end
+    -- Two clicks must not reach Blizzard's buttons: the release that ends a
+    -- drag, and one with an item on the cursor (they'd put it in the bag).
+    c:SetScript("PreClick", function()
+        if InCombatLockdown() then return end
+        local held = P(CursorHasItem())
+        c:SetAttribute("*type1", not (c.dragged or held) and "macro" or nil)
+        if held and not c.dragged then
+            API.Print("Bags: put down the item you're holding first.")
+        end
+    end)
     c:RegisterForDrag("LeftButton")
     local hl = c:CreateTexture(nil, "HIGHLIGHT")   -- the bar's hover: the block no longer gets the mouse
     hl:SetAllPoints(c)
@@ -163,9 +170,7 @@ local function buildCover()
         if not c.dragging then hideCover() end
     end)
     c:SetScript("OnDragStart", function()
-        c.dragging = true
-        -- The release that ends a drag must not open the bags.
-        if not InCombatLockdown() then c:SetAttribute("*type1", nil) end
+        c.dragging, c.dragged = true, true   -- dragged: until the next hover
         forward("OnDragStart")
     end)
     c:SetScript("OnDragStop", function()
@@ -191,7 +196,7 @@ local function showCover(widget)
     if not (text and l) then return end
     cover = cover or buildCover()
     cover.widget = widget
-    cover:SetAttribute("*type1", "macro")
+    cover.dragged = nil
     cover:SetAttribute("*macrotext1", text)
     cover:SetFrameStrata(widget:GetFrameStrata())
     cover:SetFrameLevel(widget:GetFrameLevel() + 20)   -- over the block's labels (+10)

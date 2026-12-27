@@ -320,6 +320,7 @@ C_Container = {
     end,
     GetBagName = function(bag) local b = WoW.bags[bag]; return b and (b.name or ("Bag " .. bag)) or nil end,
 }
+function CursorHasItem() return WoW.cursorItem == true end
 function ToggleAllBags() WoW.bagToggles = WoW.bagToggles + 1 end   -- no addon code may call it (#201)
 
 -- Quest log: WoW.quests = { { questID = n, xp = n, complete = bool, isHeader = bool }, ... }
