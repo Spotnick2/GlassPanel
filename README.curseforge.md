@@ -10,9 +10,9 @@ It carries only what you use, and it fits around your minimap and buffs without 
 
 ![The bar with PvP, Out of Combat, your alts' gold, Durability, GearScore, Bags, professions and Biome, the XP bar floating below](https://media.forgecdn.net/attachments/2329/610/biome-bar-png.png)
 
-## New: a full bar, or just your blocks
+## A full bar, or just your blocks
 
-Only keep a few readouts, centred at the top? The glass can now sit **only behind your blocks** and
+Only keep a few readouts, centred at the top? The glass can sit **only behind your blocks** and
 leave the rest of the top of your screen clear. Each group gets its own piece, and
 it follows your blocks as you move them around.
 
@@ -47,9 +47,10 @@ or any mix.
 
 Some of Forever's gear only shines in the right place: more Spirit deep in a cave, a bonus that
 only counts in the snow. **Biome** tells you which biomes you're standing in, and **lights up green
-when a supported piece of gear should be getting its bonus**.
+when a supported piece of gear should be getting its bonus**. New: every biome has its own golden
+icon, so a glance is enough.
 
-![The Biome block at the Crossroads: Desert, Wasteland, Mountain](https://media.forgecdn.net/attachments/2329/611/biome-crossroads-png.png)
+![The Biome block at the Crossroads: Desert, Wasteland and Mountain, each with its icon](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/biome-icons.png)
 
 ## Coming from Titan Panel?
 
