@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Bags: opening your bags from the bar no longer goes through the addon's own code, which could make the game block an item you then used from them. The click now presses the game's own bag buttons. It works out of combat only: in a fight, use your bag key.
+
 ## v1.4.1
 
 - Biome and Durability have their own icons: a gold one for each biome (a pine for Forest, a cactus for Desert, a snowflake for Snowy...), shown before its name on the bar and in the tooltip, a compass for the Biome block itself, and a silver anvil for Durability.

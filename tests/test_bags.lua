@@ -39,12 +39,111 @@ eq(textOf("bags"), "|cffff404029/30|r", "bag 5 not counted")
 check(has("Reagent Bag	0/20"), "but listed under the special bags")
 WoW.bags[5] = nil
 
--- Click opens all bags.
-local b = block("bags").widget
-b._scripts.OnClick(b, "LeftButton")
-eq(WoW.bagToggles, 1, "left-click toggles all bags")
-b._scripts.OnClick(b, "RightButton"); b._scripts.OnClick(b, "MiddleButton")
-eq(WoW.bagToggles, 1, "other buttons don't")
+-- The click (#201): Blizzard's own buttons, through a secure cover laid over
+-- the block while it's hovered. Never ToggleAllBags from our code.
+do
+    local BLIZZ = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot",
+                    "CharacterBag2Slot", "CharacterBag3Slot", "CharacterReagentBag0Slot" }
+    local made = {}
+    for _, n in ipairs(BLIZZ) do made[n] = rawget(_G, n); rawset(_G, n, made[n] or CreateFrame("Button", nil, UIParent)) end
+    local b, cover = block("bags").widget, block("bags")._test.cover
+    b._rect = { 100, 700, 80, 20 }
+    WoW.cvars.combinedBags = true
+    WoW.enter(b)
+    local c = cover()
+    check(c and c:IsShown(), "hover: the cover is up")
+    check(c._protected, "a secure button")
+    eq(c:GetParent(), UIParent, "on UIParent, never on the bar")
+    for _, p in ipairs(c._points or {}) do eq(p[2], UIParent, "anchored to UIParent only") end
+    eq(c.l .. "," .. c.b .. "," .. c.w .. "," .. c.h, "100,700,80,20", "over the block")
+
+    local n = #WoW.secureActions
+    WoW.click(c, "LeftButton", true)
+    eq(#WoW.secureActions, n, "nothing on the press")
+    WoW.click(c, "LeftButton", false)
+    eq(WoW.secureActions[#WoW.secureActions].macrotext, "/click MainMenuBarBackpackButton", "combined bag: the backpack button")
+    n = #WoW.secureActions
+    WoW.click(c, "RightButton", false)
+    eq(#WoW.secureActions, n, "right-click does nothing")
+
+    -- The hover is the block's: its tooltip, and it goes with the mouse.
+    WoW.leave(b); WoW.enter(c)
+    eq(GameTooltip:GetOwner(), b, "the block's tooltip")
+    check(GameTooltip:IsShown(), "shown")
+    -- A repaint moves the block: the cover follows.
+    b._rect = { 140, 700, 90, 20 }
+    WoW.tick()
+    eq(c.l .. "," .. c.w, "140,90", "follows the block")
+    WoW.leave(c)
+    check(not c:IsShown() and not GameTooltip:IsShown(), "leaving takes both away")
+
+    -- Separate bags: the others first, the backpack last (it closes them all).
+    WoW.cvars.combinedBags = false
+    WoW.enter(b)
+    WoW.click(c, "LeftButton", false)
+    eq(WoW.secureActions[#WoW.secureActions].macrotext, "/click CharacterReagentBag0Slot\n/click CharacterBag3Slot\n"
+        .. "/click CharacterBag2Slot\n/click CharacterBag1Slot\n/click CharacterBag0Slot\n/click MainMenuBarBackpackButton",
+        "separate bags: every button")
+    WoW.shift = true
+    WoW.click(c, "LeftButton", false)
+    eq(WoW.secureActions[#WoW.secureActions].macrotext, "/click MainMenuBarBackpackButton", "shift: only the backpack")
+    WoW.shift = false
+
+    -- A drag still moves the block, and its release opens nothing.
+    local starts, stops = 0, 0
+    local start, stop = b._scripts.OnDragStart, b._scripts.OnDragStop
+    b._scripts.OnDragStart = function() starts = starts + 1 end
+    b._scripts.OnDragStop = function() stops = stops + 1 end
+    n = #WoW.secureActions
+    c._scripts.OnDragStart(c)
+    WoW.leave(c)
+    check(c:IsShown(), "kept up during the drag: it gets the drop")
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n, "the release isn't a click")
+    c._scripts.OnDragStop(c)
+    eq(starts .. "," .. stops, "1,1", "the bar's drag, start and stop")
+    check(not c:IsShown(), "down after the drop")
+    WoW.enter(b)
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n + 1, "clicks again on the next hover")
+
+    -- Combat starts mid-drag: the drag ends and the cover goes before the lockdown.
+    c._scripts.OnDragStart(c)
+    WoW.fire("PLAYER_REGEN_DISABLED")
+    eq(stops, 2, "the drag is ended")
+    check(not c:IsShown(), "no cover in combat")
+    WoW.enter(b)
+    check(not c:IsShown(), "nor before the lockdown is on")
+    WoW.combat = true
+    WoW.enter(b)
+    check(not c:IsShown(), "nor during it")
+    b._scripts.OnDragStart, b._scripts.OnDragStop = start, stop
+    WoW.tick(1)
+    local said = #WoW.chat
+    b._scripts.OnClick(b, "LeftButton")
+    eq(#WoW.chat, said + 1, "the click says so")
+    check(WoW.chat[#WoW.chat]:find("in combat", 1, true), "and why")
+    b._scripts.OnClick(b, "RightButton")
+    eq(#WoW.chat, said + 1, "a right-click doesn't")
+    WoW.combat = false
+    b._mouseOver = true
+    WoW.fire("PLAYER_REGEN_ENABLED")
+    check(c:IsShown(), "still hovered after combat: back")
+    b._mouseOver = nil
+    WoW.leave(c)
+
+    -- No backpack button, or a rect that can't be read: no cover.
+    rawset(_G, "MainMenuBarBackpackButton", nil)
+    WoW.enter(b)
+    check(not c:IsShown(), "no Blizzard button: no cover")
+    rawset(_G, "MainMenuBarBackpackButton", CreateFrame("Button", nil, UIParent))
+    b._rect = nil
+    WoW.enter(b)
+    check(not c:IsShown(), "no rect: no cover")
+    eq(WoW.bagToggles, 0, "ToggleAllBags is never called")
+    eq(#(WoW.blocked or {}), 0, "nothing protected was touched in combat")
+    for _, name in ipairs(BLIZZ) do rawset(_G, name, made[name]) end
+end
 
 -- One bag's free count secret: left out AND flagged, never a smaller total
 -- passed off as the whole.

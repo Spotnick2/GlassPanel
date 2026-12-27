@@ -1,5 +1,6 @@
 -- Plugins/Bags/Bags.lua: bag space (#13), like the TBC Titan bar's
--- "Bags: 45/74" (used / total). Left-click toggles all bags.
+-- "Bags: 45/74" (used / total). Left-click toggles all bags,
+-- through a secure button (#201).
 --
 -- Only normal bags count towards the number on the bar: special bags
 -- (quivers, ammo pouches, soul bags, herb bags...) hold one kind of item, so
@@ -72,14 +73,152 @@ end
 
 local UNSURE = "|cff888888?|r"
 
-GlassPanel.RegisterBlock({
+--------------------------------------------------------------------------------
+-- The click (#201)
+--------------------------------------------------------------------------------
+
+-- ToggleAllBags called from addon code taints Blizzard's bag windows until
+-- /reload, and using an item from them is then blocked in our name
+-- (ADDON_ACTION_FORBIDDEN on UseContainerItem). So Blizzard's own bag buttons
+-- open them, clicked by a secure button laid over the block while the mouse is
+-- on it. The cover sits on UIParent at the block's coordinates: parented or
+-- anchored to the bar, it would make the bar protected and freeze its layout
+-- in combat (Professions' palette has the same rule).
+--
+-- A protected frame can't be placed in combat, so there's no cover then, and
+-- the block's own click only says so. It never calls ToggleAllBags instead:
+-- blocked potions in a fight are the worst time for the taint.
+local cover
+local fighting   -- set at PLAYER_REGEN_DISABLED, just before the lockdown
+
+-- Blizzard's backpack button toggles everything with the combined bag. With
+-- separate bags each button toggles its own, and the backpack's closes them all
+-- when it's open: clicked last, one macro opens every bag or closes every bag.
+-- With a modifier held only the backpack is clicked: the open-all-bags modifier
+-- makes each button toggle all the bags.
+local BACKPACK = "MainMenuBarBackpackButton"
+local OTHERS = { "CharacterReagentBag0Slot", "CharacterBag3Slot", "CharacterBag2Slot",
+                 "CharacterBag1Slot", "CharacterBag0Slot" }
+local function macro()
+    if not rawget(_G, BACKPACK) then return nil end
+    local lines = {}
+    if not C_CVar.GetCVarBool("combinedBags") then
+        for _, name in ipairs(OTHERS) do
+            if rawget(_G, name) then lines[#lines + 1] = "/click " .. name end
+        end
+    end
+    lines[#lines + 1] = "/click " .. BACKPACK
+    return table.concat(lines, "\n")
+end
+
+-- The block's rect in UIParent's units, or nil when it can't be read.
+local function place(widget)
+    local l, b, w, h = widget:GetRect()
+    l, b, w, h = P(l), P(b), P(w), P(h)
+    local ws, us = P(widget:GetEffectiveScale()), P(UIParent:GetEffectiveScale())
+    if not (l and b and w and h and ws and us and us > 0) then return nil end
+    local s = ws / us
+    return l * s, b * s, w * s, h * s
+end
+
+local function moveCover(l, b, w, h)
+    cover.l, cover.b, cover.w, cover.h = l, b, w, h
+    cover:ClearAllPoints()
+    cover:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", l, b)
+    cover:SetSize(w, h)
+end
+
+-- The cover hands the block what it takes from it: the hover and the drag.
+local function forward(script)
+    local widget = cover.widget
+    local fn = widget and widget:GetScript(script)
+    if fn then fn(widget) end
+end
+
+local function hideCover()
+    if not (cover and cover:IsShown()) or InCombatLockdown() then return end
+    -- A hidden frame may never get its OnDragStop: end the bar's drag here.
+    if cover.dragging then
+        cover.dragging = nil
+        forward("OnDragStop")
+    end
+    cover:Hide()
+end
+
+local function buildCover()
+    local c = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
+    c:Hide()
+    c:RegisterForClicks("LeftButtonUp")
+    c:SetAttribute("useOnKeyDown", false)   -- act on the release, whatever "cast on key down" says
+    for _, modifier in ipairs({ "shift-", "ctrl-", "alt-" }) do
+        c:SetAttribute(modifier .. "macrotext1", "/click " .. BACKPACK)
+    end
+    c:RegisterForDrag("LeftButton")
+    local hl = c:CreateTexture(nil, "HIGHLIGHT")   -- the bar's hover: the block no longer gets the mouse
+    hl:SetAllPoints(c)
+    hl:SetColorTexture(1, 1, 1, 0.08)
+    c:SetScript("OnEnter", function() forward("OnEnter") end)
+    c:SetScript("OnLeave", function()
+        forward("OnLeave")
+        if not c.dragging then hideCover() end
+    end)
+    c:SetScript("OnDragStart", function()
+        c.dragging = true
+        -- The release that ends a drag must not open the bags.
+        if not InCombatLockdown() then c:SetAttribute("*type1", nil) end
+        forward("OnDragStart")
+    end)
+    c:SetScript("OnDragStop", function()
+        if not c.dragging then return end
+        c.dragging = nil
+        forward("OnDragStop")
+        hideCover()
+    end)
+    -- Follow the block while hovered: a repaint can move or hide it.
+    c:SetScript("OnUpdate", function()
+        if c.dragging or InCombatLockdown() then return end
+        local l, b, w, h = place(c.widget)
+        if not (l and c.widget:IsVisible()) then return hideCover() end
+        if l ~= c.l or b ~= c.b or w ~= c.w or h ~= c.h then moveCover(l, b, w, h) end
+    end)
+    return c
+end
+
+local function showCover(widget)
+    if fighting or InCombatLockdown() or (cover and cover:IsShown()) then return end
+    local text = macro()
+    local l, b, w, h = place(widget)
+    if not (text and l) then return end
+    cover = cover or buildCover()
+    cover.widget = widget
+    cover:SetAttribute("*type1", "macro")
+    cover:SetAttribute("*macrotext1", text)
+    cover:SetFrameStrata(widget:GetFrameStrata())
+    cover:SetFrameLevel(widget:GetFrameLevel() + 20)   -- over the block's labels (+10)
+    moveCover(l, b, w, h)
+    cover:Show()
+end
+
+local block = GlassPanel.RegisterBlock({
     id = "bags",
     label = "Bags",
     icon = "Interface\\Icons\\INV_Misc_Bag_08",
     side = "right",
     order = 120,   -- right lane, left of durability
-    events = { "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED" },
-    onEvent = function() scan() end,
+    events = { "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED",
+               "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" },
+    onEvent = function(self, event)
+        if event == "PLAYER_REGEN_DISABLED" then
+            fighting = true
+            hideCover()   -- the lockdown starts right after this event
+        elseif event == "PLAYER_REGEN_ENABLED" then
+            fighting = nil
+            local widget = self.widget
+            if widget and widget:IsVisible() and P(widget:IsMouseOver()) then showCover(widget) end
+        else
+            scan()
+        end
+    end,
     onInit = function() scan() end,
     text = function()
         if not state.total then
@@ -114,9 +253,18 @@ GlassPanel.RegisterBlock({
             end
         end
         tt:AddLine(" ")
-        tt:AddLine("Left-click: open or close your bags", 0.3, 1, 0.3)
+        tt:AddLine("Left-click: open or close your bags (out of combat)", 0.3, 1, 0.3)
     end,
+    onEnter = function(_, widget) showCover(widget) end,
+    -- Only when there's no cover to take the click.
     onClick = function(_, button)
-        if button == "LeftButton" then ToggleAllBags() end
+        if button ~= "LeftButton" then return end
+        if InCombatLockdown() then
+            API.Print("Bags: this click can't open your bags in combat. Use your bag key.")
+        else
+            API.Print("Bags: this click can't open your bags right now. Use your bag key.")
+        end
     end,
 })
+
+if block then block._test = { cover = function() return cover end } end
