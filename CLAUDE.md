@@ -350,8 +350,8 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   Dun Morogh), and only the dungeon is Cavernous. An area also counts, sure, on each instance map whose
   `Map.AreaTableID` is that area (BRD's 1584 is on map 0, its instance is 230 where a newer row 17803 isn't
   Cavernous; also BRS 229, Stockade 35, Sunken Temple 109, Onyxia 249). An area named the same as another on its own map outside
-  one of its biomes, even through its parent zones, is `unsure` (none on 71139): grey `?`, never green; an area
-  with no AreaTable row (16 on 71139) matches by name alone; an unreadable map is `?`. **Unmeasured**: that
+  one of its biomes, even through its parent zones, is `unsure` (71619: only 17180, a place in The Barrow Deeps with the dungeon's name): grey `?`, never green; an area
+  with no AreaTable row (none on 71619) matches by name alone; an unreadable map is `?`. **Unmeasured**: that
   this agrees with the server. Bar: short names, green where an equipped item's bonus applies, grey `None`,
   `?` when the zone or map can't be read. Volcanic and Strongholds & Cities
   have no AreaGroup (their items are "doubled in X areas"): not shown, said in the tooltip. Whether the
