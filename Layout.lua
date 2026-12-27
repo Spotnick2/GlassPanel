@@ -254,6 +254,24 @@ function Layout.Place(lanes, W, widthOf)
     return out
 end
 
+-- The glass behind the blocks only (#206): one span per lane of `geometry`
+-- (Place's answer, left to right), EDGE px past its blocks each way and
+-- within the bar. Spans closer than GAP join: two pieces that touch would
+-- show their rims against each other. Returns { { left, right }, ... }.
+function Layout.Spans(geometry, W)
+    local out = {}
+    for _, lane in ipairs(geometry) do
+        local l, r = math.max(0, lane.left - Layout.EDGE), math.min(W, lane.right + Layout.EDGE)
+        local last = out[#out]
+        if last and l - last.right < Layout.GAP then
+            last.right = math.max(last.right, r)
+        else
+            out[#out + 1] = { left = l, right = r }
+        end
+    end
+    return out
+end
+
 -- Where a block dragged so that its left edge is at `left` (cursor minus the
 -- grab offset; `width` its own) lands, with the cursor at bar x = cx:
 --   over another block        -> that block's lane, before or after it;

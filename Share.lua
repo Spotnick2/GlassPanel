@@ -2,7 +2,8 @@
 -- account to another, like Edit Mode's layout sharing.
 --
 -- What travels: the settings that describe the setup (layout, hidden,
--- labels, labelsFor, iconsFor, room, font, shown, glass, glassTint, windowGlass). Not
+-- labels, labelsFor, iconsFor, room, font, shown, glass, glassTint, windowGlass,
+-- background). Not
 -- plugins' own data
 -- (Layer's known layers, XP's session).
 --
@@ -191,6 +192,7 @@ function Share.Current()
     return {
         font = d.font, shown = d.shown, room = d.room, labels = d.labels,
         glass = d.glass, glassTint = d.glassTint, windowGlass = d.windowGlass,
+        background = d.background,
         hidden = copyMap(d.hidden), labelsFor = copyMap(d.labelsFor), iconsFor = copyMap(d.iconsFor),
         layout = Layout.Lanes(),
     }
@@ -285,6 +287,11 @@ function Share.Clean(raw)
         return nil, "unknown window glass"
     end
     out.windowGlass = windowGlass
+    local background = raw.background == nil and D.background or raw.background
+    if not (type(background) == "string" and GlassPanel.Bar.BACKGROUNDS[background]) then
+        return nil, "unknown background"
+    end
+    out.background = background
     for _, k in ipairs({ "shown", "labels" }) do
         local v = raw[k]
         if v == nil then v = D[k] end
@@ -328,8 +335,9 @@ function Share.Describe(setup)
     for _, lane in ipairs(setup.layout) do blocks = blocks + #lane.ids end
     local hidden = 0
     for _ in pairs(setup.hidden) do hidden = hidden + 1 end
-    return string.format("%d block(s) in %d lane(s), %d hidden; font %s, room %s, %s glass, %s tint%s", blocks,
-        #setup.layout, hidden, setup.font, setup.room, setup.glass, setup.glassTint, setup.shown and "" or ", bar hidden")
+    return string.format("%d block(s) in %d lane(s), %d hidden; font %s, room %s, %s glass, %s tint%s%s", blocks,
+        #setup.layout, hidden, setup.font, setup.room, setup.glass, setup.glassTint,
+        setup.background == "bar" and "" or ", glass behind the blocks only" .. (setup.background == "pills" and " (pills)" or ""), setup.shown and "" or ", bar hidden")
 end
 
 -- What an import will do, for the preview and the chat line: Describe, plus

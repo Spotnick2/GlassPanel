@@ -477,6 +477,62 @@ local function widthOf(id)
         or (b.textX + math.ceil(b.caption:GetStringWidth()) + math.ceil(b.label:GetStringWidth()) + PAD)
 end
 
+-- What the glass covers (#206): the whole bar, or only the blocks, its pieces
+-- shaped like the bar ("blocks") or with round ends ("pills").
+Bar.BACKGROUNDS = { bar = true, blocks = true, pills = true }
+
+-- The material's corners are 7 px (small) or 14 (large), so the pill is the
+-- large surface scaled down: at 0.75 the bar's 24 units are 32 of its own,
+-- exactly its two 16 px slice margins (a shorter box squeezes the corners),
+-- and its corners come out at 10.5 of the 12 a full half-circle needs.
+local PILL_SCALE = Bar.HEIGHT / 32
+
+-- The bar's glass is a pool of pieces per shape, each on its own frame at the
+-- bar's level (its body under the blocks, its rims over them). "bar" uses the
+-- first small one across the bar; the others one per Layout.Spans. The bar's
+-- own frame keeps its width either way: dragging, Room and Edge read that.
+local pools = { small = {}, large = {} }   -- { frame, g, left, right }; left nil: the whole bar
+local paintPiece    -- set below, with the painting
+
+local function newPiece(size)
+    local f = CreateFrame("Frame", nil, Bar.frame)
+    f:SetFrameLevel(Bar.frame:GetFrameLevel())
+    if size == "large" then f:SetScale(PILL_SCALE) end
+    f:SetAllPoints(Bar.frame)
+    local p = { frame = f, g = Glass.Apply(f, size) }
+    table.insert(pools[size], p)
+    return p
+end
+
+-- Runs on every layout, so a piece moves only when its span changed.
+local function placeGlass()
+    local d = db()
+    local mode = d and d.background or "bar"
+    local spans = mode == "bar" and { {} } or Layout.Spans(Bar.geometry, Bar.frame:GetWidth())
+    local size = mode == "pills" and "large" or "small"
+    local scale = size == "large" and PILL_SCALE or 1   -- offsets are in the piece's own units
+    for i, s in ipairs(spans) do
+        local p = pools[size][i]
+        if not p then
+            p = newPiece(size)
+            paintPiece(p)
+        end
+        if p.left ~= s.left or p.right ~= s.right then
+            p.left, p.right = s.left, s.right
+            p.frame:ClearAllPoints()
+            if s.left then
+                p.frame:SetPoint("TOPLEFT", Bar.frame, "TOPLEFT", s.left / scale, 0)
+                p.frame:SetPoint("BOTTOMRIGHT", Bar.frame, "BOTTOMLEFT", s.right / scale, 0)
+            else
+                p.frame:SetAllPoints(Bar.frame)
+            end
+        end
+    end
+    for name, pool in pairs(pools) do
+        for i, p in ipairs(pool) do p.frame:SetShown(name == size and i <= #spans) end
+    end
+end
+
 -- Place every block. Hidden blocks and empty ones take no space.
 -- A block's onShown hears when it appears on or leaves the screen, the whole
 -- bar being toggled included.
@@ -508,6 +564,7 @@ function Bar.Layout()
             b:SetPoint("LEFT", Bar.content, "LEFT", it.left, 0)
         end
     end
+    placeGlass()
 end
 
 -- The bar's glass (#65): AltStable's two presets (..\AltStable\Skin.lua),
@@ -582,10 +639,18 @@ local function paintOne(g, material, tint, glass)
     return known
 end
 
+-- A piece made after the bar was painted (#206).
+function paintPiece(p)
+    local d = db()
+    if not paintOne(p.g, d.glass, d.glassTint) then Bar.glassPending = true end
+end
+
 function Bar.ApplyGlass(material, tint)
-    local g = Bar.glass
-    if not g then return true end
-    local known = paintOne(g, material, tint)
+    if not Bar.glass then return true end
+    local known = true
+    for _, pool in pairs(pools) do
+        for _, p in ipairs(pool) do known = paintOne(p.g, material, tint) and known end
+    end
     for _, s in ipairs(Bar.surfaces) do paintOne(s.g, material, tint, s.glass) end
     Bar.glassPending = not known
     return known
@@ -611,14 +676,14 @@ function Bar.Build()
     f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
     f:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", 0, 0)
     f:EnableMouse(false)   -- empty bar space clicks through to the world
-    Bar.glass = Glass.Apply(f, "small")
+    Bar.frame = f
+    Bar.glass = newPiece("small").g   -- the first piece: the whole bar until a layout says otherwise
 
     -- Blocks sit between the body and the rim, like GlassUF's bars.
     local content = CreateFrame("Frame", nil, f)
     content:SetAllPoints(f)
     content:SetFrameLevel(Glass.ContentLevel(f))
     Bar.content = content
-    Bar.frame = f
     -- Lanes are placed by fractions of the width: redo them when it changes.
     f:SetScript("OnSizeChanged", function() Bar.Layout() end)
     f:SetScript("OnHide", function() endDrag(false) end)
@@ -655,3 +720,5 @@ function Bar.SetShown(shown)
     Bar.frame:SetShown(shown)
     Bar.Layout()
 end
+
+Bar._test = { pieces = function(size) return pools[size or "small"] end, PILL_SCALE = PILL_SCALE }

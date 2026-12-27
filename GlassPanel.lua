@@ -81,6 +81,7 @@ local COMMANDS = {
     { "font arial|friz", "bar font" },
     { "glass clear|smoked", "the bar's glass" },
     { "tint neutral|class", "the glass's colour: neutral, or your class colour" },
+    { "background bar|blocks|pills", "the glass covers the whole bar (default), or only what's behind the blocks: bar-shaped, or pills with round ends" },
     { "window reflective|smoked", "the dialogs' material (a window already built keeps its look until /reload)" },
     { "options", "open the options panel (Options > AddOns > Glass Panel)" },
     { "setup", "move Blizzard's top frames below the bar in an Edit Mode layout (shows the plan first)" },
@@ -176,6 +177,10 @@ local function slash(msg)
         if not Settings.SetGlass(arg:lower()) then say("glass: clear or smoked (now " .. db.glass .. ")") end
     elseif cmd == "tint" then
         if not Settings.SetGlassTint(arg:lower()) then say("tint: neutral or class (now " .. db.glassTint .. ")") end
+    elseif cmd == "background" then
+        if not Settings.SetBackground(arg:lower()) then
+            say("background: bar, blocks or pills (now " .. db.background .. ")")
+        end
     elseif cmd == "window" then
         if Settings.SetWindowGlass(arg:lower()) then
             say("windows: " .. db.windowGlass .. " (a window already built keeps its look until /reload)")

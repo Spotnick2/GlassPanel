@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New option, off by default (asked for on CurseForge): the glass can cover only what's behind your blocks instead of the whole bar. Each group of blocks gets its own piece, shaped like the bar or like a pill with round ends, which follows it as you move, hide or add blocks. Choose it under Background in Options > AddOns > Glass Panel, or type `/gpanel background blocks` or `/gpanel background pills`.
 - Fixed: an error at login ("AddOn [AltStable] failure to load: missing") when AltStable isn't installed. Glass Panel [AltStable] now simply shows nothing until you install AltStable.
 
 ## v1.3.0
