@@ -47,7 +47,8 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
   **AltStable** (your alts' gold on this faction and ruleset, the gold you can mail around, and
   everyone's in the tooltip, with what this character earned or spent this session, as Gold shows it;
   needs [AltStable](https://www.curseforge.com/wow/addons/altstable), v1.11.0 or later for the
-  ruleset: an older one groups by realm, which the game no longer gives).
+  ruleset: an older one groups by realm, which the game no longer gives. Without AltStable, this
+  block simply isn't there).
 - **Biome**: which of Forever's biomes you're in (Forest, Desert, Swamp, Wasteland, Snowy,
   Mountainous, Haunted, Cavernous), from the game's own area lists. A biome turns green when an
   item you're wearing has a bonus there (the Royal Seal of Eldre'Thalas's Spirit in Cavernous
@@ -83,9 +84,11 @@ another's default spot can sit on top of it when both show.
 right or centre. Captions, icons and each plugin's visibility are options, and
 **Share setup** exports your layout as a string you can paste to a friend.
 
-**A bar, or just your blocks.** The glass covers the whole bar by default. With Background set to
-"Behind the blocks only", each group of blocks gets its own piece of glass, shaped like the bar or like
-a pill with round ends, and the rest of the top of the screen stays clear.
+**A bar, or just your blocks.** The glass covers the whole bar by default. Set Background to
+"Behind the blocks only" (Options > AddOns > Glass Panel), and each group of blocks gets its own
+piece of glass and the rest of the top of the screen stays clear.
+
+![Glass behind the blocks only: one group in the centre of the screen, another at the right end, nothing between them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
 
 **Glass.** Clear or smoked, neutral or class-coloured, with Glass Panel's windows (the options
 dialogs) matching. If you use [Glass UI](https://github.com/Spotnick2/GlassUI) you can
@@ -105,7 +108,7 @@ titles then follow it.
 | `/gpanel labels`, `label <id>`, `icon <id>` | Captions and icons |
 | `/gpanel font arial\|friz` | The text face |
 | `/gpanel glass clear\|smoked`, `tint neutral\|class`, `window reflective\|smoked` | The look |
-| `/gpanel background bar\|blocks\|pills` | Glass across the whole bar, or only behind the blocks (bar or pill shape) |
+| `/gpanel background bar\|blocks` | Glass across the whole bar, or only behind the blocks |
 | `/gpanel room auto\|full\|why` | How the bar makes room |
 | `/gpanel setup` | Opt-in Edit Mode layout with room for the bar (`setup back` undoes it) |
 | `/gpanel export` / `import` | Share your setup |

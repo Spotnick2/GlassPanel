@@ -124,11 +124,10 @@ core's `ADDON_LOADED`.
   in `Bar.Build`, under pcall (`API.Fail("bar:glass")`); a class colour not readable yet sets
   `Bar.glassPending`, is said once by the setter, and is retried at `PLAYER_ENTERING_WORLD`), mouse-less so
   empty space clicks through; **the glass is a pool of pieces** (#206), each a child frame at the bar's
-  level: `background` `bar` (default) shows one across the bar (`Bar.glass`, the first), `blocks` and `pills` one per
+  level: `background` `bar` (default) shows one across the bar (`Bar.glass`, the first), `blocks` one per
   `Layout.Spans` (a lane plus `EDGE` each way, spans under `GAP` apart joined), re-placed by every
   `Bar.Layout`; the bar's own frame keeps its width, so dragging, Room and Edge don't change; not
-  suspended while following Glass UI. A pill is the **large** surface at scale 24/32: its two 16 px slice
-  margins just fit, corners 10.5 of 12 px; its SetPoint offsets are divided by the scale), one plain
+  suspended while following Glass UI), one plain
   `Button` per block (icon, a gold **caption** `b.caption` "Label: " (#23; `Bar.ShowsCaption`: never
   on graphical blocks, then `labelsFor[id]`, then `labels`, then the spec's `showLabel`), the
   value `b.label`, `HIGHLIGHT` hover), placing them from
@@ -469,7 +468,7 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   name order (a plugin registered later gets its row on the next open, where its name sorts).
   Every open, and every setting change while it's open, re-reads the state.
 - **`GlassPanel.lua`**: `GlassPanelDB` (`font`, `shown`, `hidden[id]`, `layout`, `room`, `glass`
-  (`clear`|`smoked`), `glassTint` (`neutral`|`class`), `windowGlass` (`reflective`|`smoked`, #93), `background` (`bar`|`blocks`|`pills`, #206), `labels`,
+  (`clear`|`smoked`), `glassTint` (`neutral`|`class`), `windowGlass` (`reflective`|`smoked`, #93), `background` (`bar`|`blocks`, #206), `labels`,
   `labelsFor[id]`, `iconsFor[id]` (only `false` is stored), `keep[id]` and `replaced["new>old"]` (#50: the player showed a
   replaced block again; the one-time "replaces" line was said), none of them part of a shared setup). The bar is built at
   `ADDON_LOADED`, and every block repaints at `PLAYER_ENTERING_WORLD`. `/gpanel` handles
