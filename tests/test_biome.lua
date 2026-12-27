@@ -110,13 +110,26 @@ check(tip():find("Forest & Grassland (maybe", 1, true), "tooltip: maybe")
 check(tip():find("	Forest: maybe", 1, true), "the rune: maybe, not active")
 GlassPanel.BiomeData.unsure[12] = nil
 WoW.equipped[13] = nil
--- An area with no map in the data (no AreaTable row yet) matches by name alone.
+-- An area with no map in the data (no AreaTable row yet: none on 71619, so one
+-- is made here) matches by name alone.
+local mapOf = GlassPanel.BiomeData.map[16805]
+eq(mapOf, 2981, "16805 is on Hyjal Summit's map since 71427")
+GlassPanel.BiomeData.map[16805] = nil
 WoW.areaNames[16805] = "Somewhere New"
 block("biome")._test.forget()
 zone("Somewhere New", "", 2974)
 eq(words(), "Swamp, Haunted, Cavern", "no map in the data: by name, on any map")
-check(GlassPanel.BiomeData.map[16805] == nil, "16805 has no map in the data")
+GlassPanel.BiomeData.map[16805] = mapOf
 WoW.areaNames[16805] = nil
+-- The Barrow Deeps (map 3052, #202): the dungeon (16871) is Cavernous, and a
+-- place in it with the dungeon's own name (17180) is Haunted too, so Haunted is
+-- only a maybe anywhere inside.
+check(GlassPanel.BiomeData.unsure[17180], "the generator marks 17180 unsure")
+WoW.areaNames[16871], WoW.areaNames[17180] = "The Barrow Deeps", "The Barrow Deeps"
+block("biome")._test.forget()
+zone("The Barrow Deeps", "", 3052)
+eq(words(), "Haunted|cff888888?|r, Cavern", "The Barrow Deeps: Cavern for sure, Haunted maybe")
+WoW.areaNames[16871], WoW.areaNames[17180] = nil, nil
 
 -- A biome reached by the subzone alone (Booty Bay is its own area in Forest).
 WoW.areaNames[33] = nil
