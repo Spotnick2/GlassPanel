@@ -5,7 +5,7 @@ PLUGINS = { "GlassPanelGold", "GlassPanelClock", "GlassPanelBags" }
 
 local function slash(s) GlassPanel._test.slash(s) end
 local function Bar() return GlassPanel.Bar end
-local function pieces(size) return Bar()._test.pieces(size) end
+local function pieces() return Bar()._test.pieces() end
 local function shown()
     local out = {}
     for _, p in ipairs(pieces()) do if p.frame._shown then out[#out + 1] = p end end
@@ -78,30 +78,6 @@ loadAddon({ db = { background = "blocks", glass = "smoked" } })
 for i, p in ipairs(shown()) do eq(p.g.tint._color[4], 0.62, "made after the bar was painted: piece " .. i) end
 check(shown()[1].left ~= nil, "a saved choice is drawn at load")
 
--- Pills: the large surface scaled so its two slice margins just fit the bar,
--- over the same spans, in place of the bar-shaped pieces.
-do
-    slash("background pills")
-    eq(GlassPanelDB.background, "pills", "/gpanel background pills")
-    eq(#shown(), 0, "the bar-shaped pieces go")
-    local pills, want = pieces("large"), L.Spans(Bar().geometry, Bar().frame:GetWidth())
-    eq(#pills, #want, "one pill per span")
-    local s = Bar()._test.PILL_SCALE
-    eq(Bar().HEIGHT / s, 32, "tall enough for both 16 px slice margins")
-    for i, p in ipairs(pills) do
-        eq(p.frame._shown, true, "shown: pill " .. i)
-        eq(p.frame:GetScale(), s, "scaled: pill " .. i)
-        check(math.abs(p.frame._points[1][4] * s - want[i].left) < 1e-6
-            and math.abs(p.frame._points[2][4] * s - want[i].right) < 1e-6, "on its span, in its own units: pill " .. i)
-        eq(p.g.tint._color[4], 0.62, "smoked: pill " .. i)
-    end
-    slash("glass clear")
-    check(pills[1].g.tint._color[4] ~= 0.62, "the glass setting reaches the pills")
-    slash("background blocks")
-    eq(#shown(), #want, "bar shape again")
-    for i, p in ipairs(pills) do eq(p.frame._shown, false, "pill " .. i .. " gone") end
-end
-
 -- A class colour unreadable at load reaches every piece once it can be read.
 WoW.playerClass = { "Nobody", "NOBODY", 99 }
 loadAddon({ db = { background = "blocks", glassTint = "class" } })
@@ -124,7 +100,7 @@ eq(shown()[1].frame._points[1][4] or 0, 0, "its span's anchors are gone")
 WoW.chat = {}
 slash("background red")
 eq(GlassPanelDB.background, "bar", "unknown: refused")
-check(table.concat(WoW.chat, " "):find("background: bar, blocks or pills", 1, true), "and said")
+check(table.concat(WoW.chat, " "):find("background: bar or blocks", 1, true), "and said")
 eq(GlassPanel.Settings.SetBackground(nil), false, "SetBackground(nil): false")
 loadAddon({ db = { background = 7 } })
 eq(GlassPanelDB.background, "bar", "bad saved value: the default")

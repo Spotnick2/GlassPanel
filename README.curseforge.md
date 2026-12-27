@@ -13,8 +13,8 @@ It carries only what you use, and it fits around your minimap and buffs without 
 ## New: a full bar, or just your blocks
 
 Only keep a few readouts, centred at the top? The glass can now sit **only behind your blocks** and
-leave the rest of the top of your screen clear. Each group gets its own piece, shaped like the bar or
-like a **pill with round ends**, and it follows your blocks as you move them around.
+leave the rest of the top of your screen clear. Each group gets its own piece, and
+it follows your blocks as you move them around.
 
 ![Glass only behind the blocks: one group in the centre, another on the right, and the screen clear between them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
 

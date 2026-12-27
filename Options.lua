@@ -315,8 +315,7 @@ local function build()
     widgets.room = radios(left, "Width", { { "auto", "Stop short of Blizzard's top frames" },
         { "full", "Always full width" } },
         function() return db().room end, Settings.SetRoom)
-    widgets.background = radios(left, "Background", { { "bar", "Whole bar" },
-        { "blocks", "Behind the blocks only, bar shape" }, { "pills", "Behind the blocks only, pill shape" } },
+    widgets.background = radios(left, "Background", { { "bar", "Whole bar" }, { "blocks", "Behind the blocks only" } },
         function() return db().background end, Settings.SetBackground)
     widgets.glass = radios(left, "Glass", { { "clear", "Clear" }, { "smoked", "Smoked" } },
         function() return db().glass end, Settings.SetGlass, GlassPanel.Suite.Following)

@@ -86,8 +86,7 @@ right or centre. Captions, icons and each plugin's visibility are options, and
 
 **A bar, or just your blocks.** The glass covers the whole bar by default. Set Background to
 "Behind the blocks only" (Options > AddOns > Glass Panel), and each group of blocks gets its own
-piece of glass, shaped like the bar or like a pill with round ends, and the rest of the top of the
-screen stays clear.
+piece of glass and the rest of the top of the screen stays clear.
 
 ![Glass behind the blocks only: one group in the centre of the screen, another at the right end, nothing between them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
 
@@ -109,7 +108,7 @@ titles then follow it.
 | `/gpanel labels`, `label <id>`, `icon <id>` | Captions and icons |
 | `/gpanel font arial\|friz` | The text face |
 | `/gpanel glass clear\|smoked`, `tint neutral\|class`, `window reflective\|smoked` | The look |
-| `/gpanel background bar\|blocks\|pills` | Glass across the whole bar, or only behind the blocks (bar or pill shape) |
+| `/gpanel background bar\|blocks` | Glass across the whole bar, or only behind the blocks |
 | `/gpanel room auto\|full\|why` | How the bar makes room |
 | `/gpanel setup` | Opt-in Edit Mode layout with room for the bar (`setup back` undoes it) |
 | `/gpanel export` / `import` | Share your setup |
