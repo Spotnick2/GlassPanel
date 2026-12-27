@@ -268,6 +268,19 @@ WoW.alts.version = 2
 loadAddon({ plugins = both })
 eq(block("gold").widget._shown, true, "Alts refused: Gold shows")
 WoW.alts.version = 1
+-- AltStable not installed (#204): no block, no failure, not a word, and Gold
+-- stays.
+do
+    local installed = AltStable
+    AltStable = nil
+    WoW.chat = {}
+    loadAddon({ plugins = both })
+    eq(block("altstable"), nil, "no AltStable: no block")
+    eq(next(GlassPanel.failures), nil, "no AltStable: nothing recorded")
+    check(not table.concat(WoW.chat, "\n"):find("AltStable", 1, true), "no AltStable: nothing said")
+    eq(block("gold").widget._shown, true, "no AltStable: Gold shows")
+    AltStable = installed
+end
 -- Alts already hidden by the player: Gold shows, nothing said.
 loadAddon({ plugins = both, db = { hidden = { altstable = true } } })
 eq(block("gold").widget._shown, true, "Alts hidden from the start: Gold shows")
