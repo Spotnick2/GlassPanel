@@ -358,7 +358,14 @@ launcher leaves the bar, its pick kept. Un-picked: text nil (its Options row sta
   equip aura is on the player only inside its areas (`GetPlayerAuraBySpellID`) is unmeasured.
 - **`Plugins\Bags`** (#13): used/total over normal bags (family 0; ids from `Enum.BagIndex`);
   special bags (quiver, soul bag, the reagent slot) are listed apart and not counted. An unreadable
-  bag (free count or family) is left out and flagged with a grey `?`. Left-click: `ToggleAllBags`.
+  bag (free count or family) is left out and flagged with a grey `?`. **Left-click (#201): never
+  `ToggleAllBags` from our code**, which taints Blizzard's bags until /reload (`UseContainerItem` forbidden in our
+  name). While the block is hovered out of combat, a `SecureActionButtonTemplate` **cover** on `UIParent` lies over
+  it by coordinates (Professions' rule: never parented or anchored to the bar), its macro `/click`ing
+  `MainMenuBarBackpackButton` (combined bag) or every bag button with the backpack last (separate bags, the others `[nomod]`); an item
+  on the cursor stops the click in `PreClick` (Blizzard's buttons would bag it), or in combat goes back to its slot first (`ClearCursor`). It forwards the hover and the drag to the block's own scripts, follows it on `OnUpdate`,
+  and is laid down at `PLAYER_REGEN_DISABLED` (before the lockdown) for the whole fight, where it can't move (a bar
+  that shifts leaves it a little off) and no drag starts from it; with none (a /reload in combat) the click prints a line. Unmeasured: separate bags in game.
 - **`Plugins\Performance`** (#196, a CurseForge request; TitanPerformance is the data reference): frame rate
   (`GetFramerate`, rounded), world latency (`GetNetStats`' 4th return) and optionally UI memory (`gcinfo`, KB),
   `interval` 1, Titan's colours (fps under 20 red, under 30 yellow; 300 ms yellow, 600 red). What the bar shows is
