@@ -85,9 +85,12 @@ local UNSURE = "|cff888888?|r"
 -- anchored to the bar, it would make the bar protected and freeze its layout
 -- in combat (Professions' palette has the same rule).
 --
--- A protected frame can't be placed in combat, so there's no cover then, and
--- the block's own click only says so. It never calls ToggleAllBags instead:
--- blocked potions in a fight are the worst time for the taint.
+-- A protected frame can't be placed, moved or hidden in combat, so the cover is
+-- laid down just before the lockdown and stays there for the whole fight. If
+-- the bar shifts meanwhile it's a little off until the fight ends. Where there's
+-- no cover (a /reload in combat), the block's own click only says so. It never
+-- calls ToggleAllBags instead: blocked potions in a fight are the worst time
+-- for the taint.
 local cover
 local fighting   -- set at PLAYER_REGEN_DISABLED, just before the lockdown
 
@@ -136,7 +139,7 @@ local function forward(script)
 end
 
 local function hideCover()
-    if not (cover and cover:IsShown()) or InCombatLockdown() then return end
+    if not (cover and cover:IsShown()) or fighting or InCombatLockdown() then return end
     -- A hidden frame may never get its OnDragStop: end the bar's drag here.
     if cover.dragging then
         cover.dragging = nil
@@ -164,12 +167,16 @@ local function buildCover()
     local hl = c:CreateTexture(nil, "HIGHLIGHT")   -- the bar's hover: the block no longer gets the mouse
     hl:SetAllPoints(c)
     hl:SetColorTexture(1, 1, 1, 0.08)
-    c:SetScript("OnEnter", function() forward("OnEnter") end)
+    c:SetScript("OnEnter", function()
+        -- In combat the block may have gone from under the cover.
+        if c.widget:IsVisible() then forward("OnEnter") end
+    end)
     c:SetScript("OnLeave", function()
         forward("OnLeave")
         if not c.dragging then hideCover() end
     end)
     c:SetScript("OnDragStart", function()
+        if fighting or InCombatLockdown() then return end   -- the cover couldn't follow the block
         c.dragging, c.dragged = true, true   -- dragged: until the next hover
         forward("OnDragStart")
     end)
@@ -213,12 +220,16 @@ local block = GlassPanel.RegisterBlock({
     events = { "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED",
                "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" },
     onEvent = function(self, event)
+        local widget = self.widget
         if event == "PLAYER_REGEN_DISABLED" then
+            -- The lockdown starts right after this event: a fresh cover (one
+            -- already up may have its click off), then hands off it.
+            hideCover()
+            if widget and widget:IsVisible() then showCover(widget) end
             fighting = true
-            hideCover()   -- the lockdown starts right after this event
         elseif event == "PLAYER_REGEN_ENABLED" then
             fighting = nil
-            local widget = self.widget
+            hideCover()
             if widget and widget:IsVisible() and P(widget:IsMouseOver()) then showCover(widget) end
         else
             scan()
@@ -258,17 +269,13 @@ local block = GlassPanel.RegisterBlock({
             end
         end
         tt:AddLine(" ")
-        tt:AddLine("Left-click: open or close your bags (out of combat)", 0.3, 1, 0.3)
+        tt:AddLine("Left-click: open or close your bags", 0.3, 1, 0.3)
     end,
     onEnter = function(_, widget) showCover(widget) end,
     -- Only when there's no cover to take the click.
     onClick = function(_, button)
         if button ~= "LeftButton" then return end
-        if InCombatLockdown() then
-            API.Print("Bags: this click can't open your bags in combat. Use your bag key.")
-        else
-            API.Print("Bags: this click can't open your bags right now. Use your bag key.")
-        end
+        API.Print("Bags: this click can't open your bags right now. Use your bag key.")
     end,
 })
 

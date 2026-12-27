@@ -124,30 +124,51 @@ do
     WoW.click(c, "LeftButton", false)
     eq(#WoW.secureActions, n + 1, "clicks again on the next hover")
 
-    -- Combat starts mid-drag: the drag ends and the cover goes before the lockdown.
+    -- Combat starts mid-drag: the drag ends, and a fresh cover is laid down
+    -- before the lockdown, for the whole fight.
     c._scripts.OnDragStart(c)
     WoW.fire("PLAYER_REGEN_DISABLED")
     eq(stops, 2, "the drag is ended")
-    check(not c:IsShown(), "no cover in combat")
-    WoW.enter(b)
-    check(not c:IsShown(), "nor before the lockdown is on")
+    check(c:IsShown(), "the cover is laid down")
+    WoW.leave(c)
+    check(c:IsShown(), "and stays, already before the lockdown is on")
+    WoW.combat = true
+    n = #WoW.secureActions
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n + 1, "the click works in combat")
+    WoW.enter(c)
+    eq(GameTooltip:GetOwner(), b, "so does the tooltip")
+    WoW.leave(c)
+    check(c:IsShown(), "leaving keeps it: it can't come back")
+    c._scripts.OnDragStart(c); c._scripts.OnDragStop(c)
+    eq(starts .. "," .. stops, "2,2", "no drag from it in combat")
+    b._rect = { 200, 700, 90, 20 }
+    WoW.tick()
+    eq(c.l, 140, "the block moved: the cover can't follow")
+    WoW.combat = false
+    b._mouseOver = true
+    WoW.fire("PLAYER_REGEN_ENABLED")
+    check(c:IsShown(), "still hovered after combat: up")
+    eq(c.l, 200, "back over the block")
+    WoW.leave(c)
+    b._mouseOver = nil
+    WoW.fire("PLAYER_REGEN_DISABLED")   -- never hovered this time
+    check(c:IsShown(), "laid down without a hover")
+    WoW.fire("PLAYER_REGEN_ENABLED")
+    check(not c:IsShown(), "gone after the fight")
+    b._scripts.OnDragStart, b._scripts.OnDragStop = start, stop
+
+    -- No cover in combat (a /reload in a fight): the block's click says so.
     WoW.combat = true
     WoW.enter(b)
-    check(not c:IsShown(), "nor during it")
-    b._scripts.OnDragStart, b._scripts.OnDragStop = start, stop
+    check(not c:IsShown(), "can't be laid down during the lockdown")
     WoW.tick(1)
     local said = #WoW.chat
     b._scripts.OnClick(b, "LeftButton")
     eq(#WoW.chat, said + 1, "the click says so")
-    check(WoW.chat[#WoW.chat]:find("in combat", 1, true), "and why")
     b._scripts.OnClick(b, "RightButton")
     eq(#WoW.chat, said + 1, "a right-click doesn't")
     WoW.combat = false
-    b._mouseOver = true
-    WoW.fire("PLAYER_REGEN_ENABLED")
-    check(c:IsShown(), "still hovered after combat: back")
-    b._mouseOver = nil
-    WoW.leave(c)
 
     -- No backpack button, or a rect that can't be read: no cover.
     rawset(_G, "MainMenuBarBackpackButton", nil)

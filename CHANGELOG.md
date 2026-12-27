@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Bags: opening your bags from the bar no longer goes through the addon's own code, which could make the game block an item you then used from them. The click now presses the game's own bag buttons. It works out of combat only: in a fight, use your bag key.
+- Bags: opening your bags from the bar no longer goes through the addon's own code, which could make the game block an item you then used from them. The click now presses the game's own bag buttons, in combat too.
 
 ## v1.4.1
 
