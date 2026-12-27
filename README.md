@@ -89,7 +89,7 @@ right or centre. Captions, icons and each plugin's visibility are options, and
 piece of glass, shaped like the bar or like a pill with round ends, and the rest of the top of the
 screen stays clear.
 
-![The glass behind Alts, Bags, Durability and the professions only, bar shape, ending where they do](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
+![Glass behind the blocks only: one group in the centre of the screen, another at the right end, nothing between them](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/background-blocks.png)
 
 **Glass.** Clear or smoked, neutral or class-coloured, with Glass Panel's windows (the options
 dialogs) matching. If you use [Glass UI](https://github.com/Spotnick2/GlassUI) you can
