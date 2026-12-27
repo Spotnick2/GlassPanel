@@ -65,6 +65,10 @@ for a full-width bar; `/gpanel setup` can also write an Edit Mode layout that ma
   until you tick them: Options > AddOns > Glass Panel, "Choose data brokers...". Launchers
   (minimap-button addons) aren't listed.
 
+The Biome block at the Crossroads, each biome with its icon:
+
+![The Biome block: a compass, then Desert with a cactus, Wasteland with a dead tree and Mountain with peaks](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/biome-icons.png)
+
 The Performance block and its tooltip:
 
 ![The Performance block showing 73 fps and 31 ms, with its tooltip listing latency, bandwidth, memory and the addons using the most](https://raw.githubusercontent.com/Spotnick2/GlassPanel/main/docs/screenshots/performance.png)

@@ -1,0 +1,6 @@
+{
+  "size": [3840, 2160],
+  "out": "biome-icons.png",
+  "crop": [1934, 0, 520, 64],
+  "regions": []
+}

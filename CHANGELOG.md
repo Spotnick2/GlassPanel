@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## v1.4.1
 
 - Biome and Durability have their own icons: a gold one for each biome (a pine for Forest, a cactus for Desert, a snowflake for Snowy...), shown before its name on the bar and in the tooltip, a compass for the Biome block itself, and a silver anvil for Durability.
-- Biome knows the areas added by the latest client builds, in Hyjal Summit, The Barrow Deeps and Archimonde's Fall.
+- Biome's area lists follow the latest client build: the new areas in Hyjal Summit, The Barrow Deeps and Archimonde's Fall are now matched on their own map, not by name alone.
 
 ## v1.4.0
 
