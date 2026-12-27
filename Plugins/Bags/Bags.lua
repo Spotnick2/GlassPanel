@@ -204,6 +204,8 @@ local function showCover(widget)
     cover = cover or buildCover()
     cover.widget = widget
     cover.dragged = nil
+    -- Here, not only in PreClick: that can't set it in combat.
+    cover:SetAttribute("*type1", "macro")
     cover:SetAttribute("*macrotext1", text)
     cover:SetFrameStrata(widget:GetFrameStrata())
     cover:SetFrameLevel(widget:GetFrameLevel() + 20)   -- over the block's labels (+10)

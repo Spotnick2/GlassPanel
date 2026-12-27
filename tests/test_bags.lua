@@ -170,6 +170,31 @@ do
     eq(#WoW.chat, said + 1, "a right-click doesn't")
     WoW.combat = false
 
+    -- The click was off (an item held) when the fight started: on again.
+    WoW.enter(b)
+    WoW.cursorItem = true
+    WoW.click(c, "LeftButton", false)
+    WoW.cursorItem = nil
+    WoW.fire("PLAYER_REGEN_DISABLED"); WoW.combat = true
+    n = #WoW.secureActions
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n + 1, "held an item before the fight: the click works in it")
+    WoW.combat = false; WoW.fire("PLAYER_REGEN_ENABLED")
+
+    -- A fresh session whose very first click is in combat (seen in game: the
+    -- cover took the click and did nothing).
+    loadAddon()
+    b, cover = block("bags").widget, block("bags")._test.cover
+    b._rect = { 100, 700, 80, 20 }
+    WoW.tick()
+    WoW.fire("PLAYER_REGEN_DISABLED"); WoW.combat = true
+    c = cover()
+    check(c and c:IsShown(), "fresh session: covered at the start of the fight")
+    n = #WoW.secureActions
+    WoW.click(c, "LeftButton", false)
+    eq(#WoW.secureActions, n + 1, "the first click ever, in combat, works")
+    WoW.combat = false; WoW.fire("PLAYER_REGEN_ENABLED")
+
     -- No backpack button, or a rect that can't be read: no cover.
     rawset(_G, "MainMenuBarBackpackButton", nil)
     WoW.enter(b)
